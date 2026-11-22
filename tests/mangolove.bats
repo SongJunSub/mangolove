@@ -232,10 +232,29 @@ teardown() {
     ! grep -q "PostToolUse" "$off"
 }
 
-@test "doctor: reports review gate state" {
+@test "session-settings: 리뷰 답변 게이트는 on이면 Stop에 싣고 off면 싣지 않는다" {
+    command -v python3 >/dev/null 2>&1 || skip "needs python3"
+    local on="$TEST_DIR/on.json" off="$TEST_DIR/off.json"
+    run bash -c "source '$MANGOLOVE_DIR/bin/mangolove'
+      MANGOLOVE_REVIEW_REPLY_GATE=on  generate_session_settings '$on'
+      MANGOLOVE_REVIEW_REPLY_GATE=off generate_session_settings '$off'"
+    [ "$status" -eq 0 ]
+    python3 -c "
+import json, sys
+on, off = (json.load(open(p)) for p in sys.argv[1:])
+cmds = lambda d: [h['command'] for e in d['hooks'].get('Stop', []) for h in e['hooks']]
+assert any('review-reply-gate.sh' in c for c in cmds(on)), cmds(on)
+assert not any('review-reply-gate.sh' in c for c in cmds(off)), cmds(off)
+# 끄는 것은 이 게이트뿐이다. DoD 게이트까지 같이 빠지면 안 된다.
+assert any('dod-gate.sh' in c for c in cmds(off)), cmds(off)
+" "$on" "$off"
+}
+
+@test "doctor: reports review gate and review reply gate state" {
     cd "$TEST_DIR"
     run bash "$MANGOLOVE_DIR/bin/mangolove" doctor
     [[ "$output" == *"Review gate"* ]]
+    [[ "$output" == *"Review reply gate"* ]]
 }
 
 # ─────────────────────────────────────────────
@@ -291,13 +310,14 @@ teardown() {
     [[ "$output" == *"Plugins"* ]]
 }
 
-@test "defaults: 메서드러지 split + DoD 게이트 + 리뷰 게이트가 기본 on 이다" {
+@test "defaults: 메서드러지 split + DoD 게이트 + 리뷰 게이트 + 리뷰 답변 게이트가 기본 on이다" {
     # 이 세 기본값은 명시적 결정의 결과다(각각 컨텍스트 예산, 완료 검증, 리뷰 강제).
     # 우연히 되돌려지면 MangoLove 가 조용히 예전 동작으로 후퇴하므로 기본값 자체를 고정한다.
     local b="$MANGOLOVE_DIR/bin/mangolove"
     grep -qE '^MANGOLOVE_METHODOLOGY_MODE="?split"?$' "$b"
     grep -qE '^MANGOLOVE_DOD_GATE=on$' "$b"
     grep -qE '^MANGOLOVE_REVIEW_GATE=on$' "$b"
+    grep -qE '^MANGOLOVE_REVIEW_REPLY_GATE=on$' "$b"
 }
 
 @test "doctor: split 기본에서 메서드러지 모드를 split 으로 보고한다" {

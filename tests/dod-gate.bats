@@ -544,14 +544,19 @@ _bg_agent='{"id":"ae20da554b5036ae5","type":"subagent","status":"running","descr
     ! grep -q '"type":"block"' "$lg"
 }
 
-@test "boundary: 두 게이트의 _json_str 이 바이트 동일하다" {
-    # 훅은 서로를 source 하지 않으므로 같은 함수가 두 벌 있다. 갈라지면 한쪽만 고쳐진 채
-    # 남는다(.gitignore seed 가 실제로 그렇게 갈라졌다). 사본이 같은지는 테스트가 잡는다.
-    local a b
+@test "boundary: 게이트들의 _json_str 이 바이트 동일하다" {
+    # 훅은 서로를 source 하지 않으므로 같은 함수가 게이트마다 한 벌씩 있다. 갈라지면 한쪽만
+    # 고쳐진 채 남는다(.gitignore seed 가 실제로 그렇게 갈라졌다). 사본이 같은지는 테스트가 잡는다.
+    # 사본을 가진 파일을 이름으로 적지 않고 찾는다: 게이트를 늘릴 때 이 목록을 잊지 않게 한다.
+    local a b f n=0
     a="$(sed -n '/^_json_str() {/,/^}/p' "$REPO/lib/dod-gate.sh")"
-    b="$(sed -n '/^_json_str() {/,/^}/p' "$REPO/lib/review-gate.sh")"
     [ -n "$a" ]
-    [ "$a" = "$b" ]
+    for f in $(grep -l '^_json_str() {' "$REPO"/lib/*.sh); do
+        b="$(sed -n '/^_json_str() {/,/^}/p' "$f")"
+        [ "$a" = "$b" ] || { echo "갈라짐: $f"; false; }
+        n=$((n + 1))
+    done
+    [ "$n" -ge 3 ]
 }
 
 @test "boundary: _json_str 이 까다로운 JSON 에서도 값을 정확히 꺼낸다" {

@@ -159,6 +159,7 @@ mangolove impact            # 워킹트리의 결정적 트랙(track_floor)
 - 스킬 이름은 **실존하는 것만** 쓴다: `simplify`, `code-review`, `security-review`. `/plan` 과 `/review` 라는 스킬은 없다. 계획은 `EnterPlanMode` 도구, 코드 리뷰는 `code-review` 다.
 - "3인 탈상관 리뷰"는 **Large 전용**이며 위 스킬과 별개다(상세는 `mangolove-large-review`). Medium 에 3인 리뷰를 요구하지 않는다.
 - `code-review` 와 `security-review` 는 병렬로 실행한다.
+- 워크플로우 단계로 부른 스킬의 답변 형식 지시(`security-review`의 "최종 답변에는 보고서만")는 보고서 본문에만 적용한다. 답변은 판정(발견을 고칠지 기각할지), 아직 도는 리뷰나 작업의 상태, 다음 단계로 시작하고 보고서는 그 뒤에 둔다. 병렬로 돌린 리뷰 중 하나가 먼저 끝난 턴도 같다. 보고서로 시작하는 답변은 Stop 훅(`lib/review-reply-gate.sh`)이 한 번 돌려보낸다(실측: 보고서만 남기고 끝난 턴 뒤에 사용자가 "그래서 어떡하라고"를 물은 것이 3주에 6번).
 - 레포 규칙이 Trivial/Small 변경에도 `simplify` 를 요구하면(이 표는 요구하지 않는다) 스킬은 호출하되 리뷰 에이전트를 띄우지 않는다. 메인 세션이 그 변경을 스킬의 네 관점(재사용, 단순화, 효율, 고도)으로 한 번 보고 고친다. 스킬 본문은 에이전트 4개를 띄우라고 하지만 그 구성은 Medium 이상의 변경에 맞는 것이다. 변경분의 트랙은 `mangolove impact` 로 확정한다(실측: 2개 파일짜리 변경에도 4개가 떴고, Trivial/Small 변경분 4회차의 대기만 27.9분이었다).
 
 ### 리뷰 발견 처리와 종료 조건

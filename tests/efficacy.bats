@@ -185,3 +185,17 @@ _commit_track() {
     [[ "$output" == *"넘긴 것"* ]]
     [[ "$output" == *"기록 없음"* ]]
 }
+
+@test "efficacy: 리뷰 답변 게이트의 차단은 기타 차단에 섞지 않고 따로 센다" {
+    # 기타에 섞이면 이 게이트가 얼마나 자주 막는지(오탐이 늘었는지) 볼 수 없다.
+    local r; r=$(_git_repo "eff-rr")
+    cd "$r"
+    bash "$(REC)" record-block review-reply report-only
+    bash "$(REC)" record-block review missing
+    run bash "$(REC)" report
+    [ "$status" -eq 0 ]
+    [[ "$output" == *"보고서만 남긴 답변 차단: 1"* ]]
+    [[ "$output" == *"리뷰 미실행 push 차단:   1"* ]]   # review 패턴이 review-reply를 세지 않는다
+    [[ "$output" != *"기타 차단"* ]]
+    [[ "$output" == *"총 2회"* ]]
+}

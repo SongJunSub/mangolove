@@ -33,6 +33,11 @@ user_slash() {
     printf '%s\n' '{"parentUuid":"e","isSidechain":false,"type":"user","message":{"role":"user","content":"<command-message>security-review</command-message>\n<command-name>/security-review</command-name>"},"uuid":"f"}' >> "$TR"
 }
 
+# 사람이 친 입력. $1 = origin 종류(human, task-notification, peer), $2 = 본문
+prompt_line() {
+    printf '{"parentUuid":"g","isSidechain":false,"type":"user","message":{"role":"user","content":"%s"},"origin":{"kind":"%s"},"uuid":"h"}\n' "$2" "$1" >> "$TR"
+}
+
 # API 요청 본문의 사본. 지난 대화가 통째로 들어 있어 순서 판정에서 빠져야 한다.
 api_blob() {
     printf '%s\n' '{"type":"api-request-blob","sessionId":"s","blob":{"messages":[{"role":"assistant","content":[{"type":"tool_use","id":"toolu_1","name":"Skill","input":{"skill":"security-review"}}]}]}}' >> "$TR"
@@ -69,6 +74,14 @@ run_gate() {
     [ -z "$output" ]
 }
 
+@test "판정을 먼저 쓴 제목은 보안 리뷰라는 말이 들어 있어도 통과한다" {
+    model_call
+    run_gate '## 리뷰 결과: code-review와 보안 리뷰 모두 발견 없음, 푸시합니다\n\n다음 단계: PR 생성'
+    [ "$status" -eq 0 ]
+    run_gate '# 다음 단계: 보안 리뷰 발견 1건을 고칩니다'
+    [ "$status" -eq 0 ]
+}
+
 @test "보안 리뷰가 아닌 제목은 보지 않는다" {
     model_call
     run_gate '# Code review: BKO-2953\n\n발견 없음.'
@@ -88,6 +101,22 @@ run_gate() {
     run_gate '# Security Review: X\n\nNo findings.'
     [ "$status" -eq 0 ]
     model_call
+    run_gate '# Security Review: X\n\nNo findings.'
+    [ "$status" -eq 2 ]
+}
+
+@test "모델 호출 뒤에 사용자가 말로 보고서를 달라고 했으면 통과한다" {
+    model_call
+    prompt_line human '보안 리뷰 결과만 다시 정리해줘'
+    run_gate '# 보안 리뷰 결과\n\n발견 없음.'
+    [ "$status" -eq 0 ]
+}
+
+@test "작업 알림, 다른 에이전트 메시지, 압축 요약은 사용자 입력으로 세지 않는다" {
+    model_call
+    prompt_line task-notification '<task-notification><task-id>x</task-id></task-notification>'
+    prompt_line peer 'Another Claude session sent a message: /security-review 끝'
+    printf '%s\n' '{"type":"user","message":{"role":"user","content":"This session is being continued from a previous conversation. /security-review 를 돌렸다"},"isCompactSummary":true}' >> "$TR"
     run_gate '# Security Review: X\n\nNo findings.'
     [ "$status" -eq 2 ]
 }

@@ -54,7 +54,7 @@ report() {
     echo "게이트가 막은 것 (결정적, 세션 중 실시간 기록):"
     if [ -f "$lg" ]; then
         # (phase,kind) 결합으로 상호배타 분류: 버킷합 == 총합 보장
-        local sec dng lt rev bud tot other hard
+        local sec dng lt rev rr bud tot other hard
         # 패턴에 "type":"block" 을 함께 건다: 같은 phase/kind 의 skip 줄이 차단으로 세지면
         # 버킷합 == 총합 이 깨지고, 무엇보다 통과가 차단으로 둔갑한다.
         sec="$(grep -cE '"type":"block","phase":"gate","kind":"secret"' "$lg" 2>/dev/null)"; sec="${sec:-0}"
@@ -72,9 +72,10 @@ report() {
         # 세션 예산 훅은 없어졌지만(사용자가 끊을 시점을 직접 판단한다) 과거 원장에는 그
         # 기록이 남아 있다. 그건 차단이 아니라 안내였으므로 계속 별도 버킷으로 빼고 차단
         # 합계에서 제외한다. 여기 섞으면 시크릿 차단과 한 숫자로 합쳐져 효능이 부푼다.
+        rr="$(grep -cE '"type":"block","phase":"review-reply"' "$lg" 2>/dev/null)"; rr="${rr:-0}"
         bud="$(grep -cE '"type":"block","phase":"budget"' "$lg" 2>/dev/null)"; bud="${bud:-0}"
         tot="$(grep -c '"type":"block"' "$lg" 2>/dev/null)"; tot="${tot:-0}"
-        other=$((tot - sec - dng - lt - rev - bud)); [ "$other" -lt 0 ] && other=0
+        other=$((tot - sec - dng - lt - rev - rr - bud)); [ "$other" -lt 0 ] && other=0
         hard=$((tot - bud)); [ "$hard" -lt 0 ] && hard=0
         printf '  시크릿 커밋 차단:        %s\n' "$sec"
         # 비가역 명령 가드는 없어졌지만(Claude Code 자체 검사에 맡긴다) 과거 원장에는 그 차단이
@@ -87,6 +88,7 @@ report() {
             printf '    - 딴 데를 리뷰함:      %s  (이 값이 크면 커버리지 판정이 너무 엄격하다)\n' "$rev_scope"
             printf '    - 보고 나서 더 씀:     %s  (정상. 설계상 가장 흔한 사유다)\n' "$rev_stale"
         fi
+        printf '  보고서만 남긴 답변 차단: %s\n' "$rr"
         [ "$other" -gt 0 ] && printf '  기타 차단:               %s\n' "$other"
         printf '  (총 %s회 게이트/가드 차단, 재시도 포함, 고유 사고 수 아님)\n' "$hard"
         [ "$bud" -gt 0 ] && printf '  세션 예산 안내(과거):    %s회 (차단 아님, 위 합계에 포함되지 않음)\n' "$bud"

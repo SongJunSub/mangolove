@@ -72,7 +72,7 @@ _git_dir() {
     local d; d="$(_git_dir crs CRS-1436)"
     run _render '{"model":{"display_name":"Opus 5.5"},"effort":{"level":"high"},"context_window":{"used_percentage":39},"workspace":{"current_dir":"'"$d"'"},"pr":{"number":2030,"review_state":"pending"},"rate_limits":{"five_hour":{"used_percentage":23.4},"seven_day":{"used_percentage":41.2}}}'
     [ "$status" -eq 0 ]
-    [ "$output" = "MangoLove | Opus 5.5 | High | crs (CRS-1436) | Context 39% | PR #2030 리뷰 대기 | 한도 5시간 23% 주간 41%" ]
+    [ "$output" = "MangoLove | Opus 5.5 | High | crs (CRS-1436) | Context 39% | PR #2030 리뷰 대기 | 5시간 사용량 23% | 주간 사용량 41%" ]
 }
 
 @test "statusline: 폴더와 브랜치가 같으면(티켓 worktree) 하나만 쓴다" {
@@ -104,7 +104,7 @@ _git_dir() {
 
 @test "statusline: 값이 없는 칸은 통째로 빠진다 (생각 깊이, PR, 한도 창 하나)" {
     run _render '{"model":{"display_name":"Opus"},"rate_limits":{"seven_day":{"used_percentage":80}}}'
-    [ "$output" = "MangoLove | Opus | Context - | 한도 주간 80%" ]
+    [ "$output" = "MangoLove | Opus | Context - | 주간 사용량 80%" ]
 }
 
 @test "statusline: 생각 깊이는 첫 글자를 대문자로, xhigh 는 XHigh" {

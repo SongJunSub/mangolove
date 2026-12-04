@@ -79,13 +79,10 @@ if isinstance(pr_num, int):
     parts.append(f"{label} {state[0]}{state[1]}{R}" if state else label)
 
 # 구독 요금제(Pro, Max, Ultra)의 사용 한도. 차면 작업이 막히므로 미리 보인다. 창마다 따로 빠질 수 있다.
-limits = []
 for key, name in (("five_hour", "5시간"), ("seven_day", "주간")):
     v = g(f"rate_limits.{key}.used_percentage")
     if isinstance(v, (int, float)):
-        limits.append(f"{name} {pct_color(v)}{v:.0f}%{R}")
-if limits:
-    parts.append("한도 " + " ".join(limits))
+        parts.append(f"{name} 사용량 {pct_color(v)}{v:.0f}%{R}")
 
 print(" | ".join(parts))
 PY

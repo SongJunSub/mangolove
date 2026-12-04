@@ -8,22 +8,18 @@ setup() {
     SL="$REPO/lib/statusline.sh"
 }
 
-@test "statusline: renders model, context %, cost, project" {
+@test "statusline: MangoLove, 모델, 폴더, Context 를 | 로 잇는다" {
     json='{"model":{"display_name":"Opus"},"context_window":{"used_percentage":42.3},"cost":{"total_cost_usd":0.1234},"workspace":{"current_dir":"/x/myproj"}}'
-    run bash -c "printf '%s' '$json' | '$SL'"
+    run bash -c "printf '%s' '$json' | '$SL' | sed 's/\x1b\[[0-9;]*m//g'"
     [ "$status" -eq 0 ]
-    [[ "$output" == *"Opus"* ]]
-    [[ "$output" == *"42%"* ]]
-    [[ "$output" == *'$0.12'* ]]
-    [[ "$output" == *"myproj"* ]]
+    [ "$output" = "MangoLove | Opus | myproj | Context 42%" ]
 }
 
-@test "statusline: null context → 'ctx -', zero cost hidden" {
-    json='{"model":{"display_name":"Opus"},"context_window":{"used_percentage":null},"cost":{"total_cost_usd":0}}'
-    run bash -c "printf '%s' '$json' | '$SL'"
+@test "statusline: context 가 아직 없으면 'Context -'" {
+    json='{"model":{"display_name":"Opus"},"context_window":{"used_percentage":null}}'
+    run bash -c "printf '%s' '$json' | '$SL' | sed 's/\x1b\[[0-9;]*m//g'"
     [ "$status" -eq 0 ]
-    [[ "$output" == *"ctx"* ]]
-    [[ "$output" != *'$0.00'* ]]
+    [[ "$output" == *"Context -"* ]]
 }
 
 @test "statusline: invalid JSON → graceful fallback" {
@@ -32,12 +28,16 @@ setup() {
     [[ "$output" == *"MangoLove"* ]]
 }
 
-@test "statusline: methodology mode shown from env" {
-    json='{"model":{"display_name":"Opus"}}'
+# 사용자가 읽고 할 일이 없는 값은 싣지 않는다: 비용(구독 요금제에서는 실제 청구가 아니다),
+# 방법론 전달 방식, 완료 검사 켜짐, 85% 에서 /clear 를 권하던 안내(context 는 자동 압축된다).
+@test "statusline: 비용, 전달 방식, 완료 검사, /clear 안내를 싣지 않는다" {
+    json='{"model":{"display_name":"Opus"},"context_window":{"used_percentage":91.0},"cost":{"total_cost_usd":1.93}}'
     run bash -c "printf '%s' '$json' | MANGOLOVE_STATUSLINE_MODE=split MANGOLOVE_STATUSLINE_DOD=on '$SL'"
     [ "$status" -eq 0 ]
-    [[ "$output" == *"split"* ]]
-    [[ "$output" == *"dod"* ]]
+    [[ "$output" != *'$'* ]]
+    [[ "$output" != *"split"* ]]
+    [[ "$output" != *"dod"* ]]
+    [[ "$output" != *"/clear"* ]]
 }
 
 @test "statusline: session-settings includes statusLine when on, omits when off, both valid JSON" {
@@ -55,18 +55,4 @@ setup() {
     [ "$status" -eq 0 ]
     [ "${lines[0]}" = "True" ]
     [ "${lines[1]}" = "False" ]
-}
-
-@test "statusline: ctx 85% 이상이면 다음 행동(/clear|/compact)을 붙인다" {
-    json='{"model":{"display_name":"Opus"},"context_window":{"used_percentage":91.0}}'
-    run bash -c "printf '%s' '$json' | '$SL'"
-    [ "$status" -eq 0 ]
-    [[ "$output" == *"/clear|/compact"* ]]
-}
-
-@test "statusline: ctx 85% 미만에서는 힌트를 붙이지 않는다 (상시 소음 방지)" {
-    json='{"model":{"display_name":"Opus"},"context_window":{"used_percentage":42.0}}'
-    run bash -c "printf '%s' '$json' | '$SL'"
-    [ "$status" -eq 0 ]
-    [[ "$output" != *"/clear"* ]]
 }

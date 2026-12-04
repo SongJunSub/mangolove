@@ -48,7 +48,7 @@ MANGOLOVE_DOD_GATE=on
 #   MANGOLOVE_SESSION_GATES=true 필요.
 MANGOLOVE_REVIEW_REPLY_GATE=on
 
-# Status line (on / off): context 사용률, 세션 비용, 메서드러지 모드를 상태줄에 노출
+# Status line (on / off): 모델, 작업 폴더, context 사용률을 상태줄에 노출
 #   기본 on. mangolove 세션 동안 사용자 자체 statusLine 을 override 하므로 보존하려면 off.
 MANGOLOVE_STATUSLINE=on
 

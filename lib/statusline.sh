@@ -2,10 +2,12 @@
 # ─────────────────────────────────────────────
 # MangoLove: status line
 # settings.json 의 statusLine 로 주입된다(claude --settings). stdin=JSON.
-# context window 사용률, 세션 비용, 메서드러지 모드를 한 줄로 노출해 다이어트 효과를 가시화한다.
-# (context_window.used_percentage, cost.total_cost_usd, model.display_name 등은 claude 가 제공.)
+# MangoLove 세션 표시, 모델, 작업 폴더, context 사용률을 한 줄로 보여 준다.
+# (model.display_name, workspace.current_dir, context_window.used_percentage 는 claude 가 준다.)
 #
-# 모드/게이트는 명령 문자열에 env 로 baked 된다 (generate_session_settings 참조).
+# 비용(API 가격 환산이라 구독 요금제에서는 실제 청구가 아니다), 방법론 전달 방식, 완료 검사
+# 켜짐 표시, 85% 에서 /clear 를 권하던 안내는 뺐다. context 는 자동으로 압축되므로 용량을 아끼라는
+# 안내는 소음이고, 나머지는 사용자가 읽고 할 일이 없는 값이었다.
 # ─────────────────────────────────────────────
 set -uo pipefail
 
@@ -14,15 +16,12 @@ set -uo pipefail
 _ML_SL_PY=$(cat <<'PY'
 import sys, os, json
 
-mode = os.environ.get("MANGOLOVE_STATUSLINE_MODE", "monolith")
-dod  = os.environ.get("MANGOLOVE_STATUSLINE_DOD", "off")
-
 O="\033[38;5;208m"; DIM="\033[2m"; G="\033[38;5;113m"; Y="\033[38;5;220m"; RED="\033[38;5;203m"; R="\033[0m"
 
 try:
     d = json.load(sys.stdin)
 except Exception:
-    print(f"{O}\U0001F96D MangoLove{R}")
+    print(f"{O}MangoLove{R}")
     sys.exit(0)
 
 def g(path, default=None):
@@ -34,7 +33,7 @@ def g(path, default=None):
             return default
     return cur
 
-parts = [f"{O}\U0001F96D{R}"]
+parts = [f"{O}MangoLove{R}"]
 
 model = g("model.display_name")
 if model:
@@ -48,26 +47,13 @@ if proj:
 used = g("context_window.used_percentage")
 if isinstance(used, (int, float)):
     col = G if used < 60 else (Y if used < 85 else RED)
-    parts.append(f"ctx {col}{used:.0f}%{R}")
-    # context 는 가장 비싼 자원이다. 임계에서 숫자만 붉게 만드는 대신 다음 행동을 붙인다
-    # (무관한 다음 작업이면 /clear, 같은 작업을 이어가면 /compact).
-    if used >= 85:
-        parts.append(f"{RED}/clear|/compact{R}")
+    parts.append(f"Context {col}{used:.0f}%{R}")
 elif g("exceeds_200k_tokens") is True:
-    parts.append(f"{RED}ctx >200k{R}")
+    parts.append(f"Context {RED}>200k{R}")
 else:
-    parts.append(f"{DIM}ctx -{R}")
+    parts.append(f"{DIM}Context -{R}")
 
-cost = g("cost.total_cost_usd")
-if isinstance(cost, (int, float)) and cost > 0:
-    parts.append(f"${cost:.2f}")
-
-mcol = G if mode == "split" else DIM
-parts.append(f"{mcol}{mode}{R}")
-if dod == "on":
-    parts.append(f"{G}dod{R}")
-
-print(" · ".join(parts))
+print(" | ".join(parts))
 PY
 )
 

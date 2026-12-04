@@ -23,9 +23,7 @@ setup() {
     # 허용되는 UI 구분자 세 곳. 이 패턴들도 리터럴로 적으면 이 파일이 '가운뎃점을
     # 가진 파일' 이 되어 아래 파일 집합 검사가 자기 자신을 잡는다. 위에서 만든
     # 바이트로 조립해서 이 파일에는 금지 문자가 한 글자도 남지 않게 한다.
-    UI_STATUSLINE="\" ${MIDDOT} \".join"
     UI_BANNER="\${FGR}${MIDDOT}\${R}"
-    UI_README_SAMPLE="🥭 ${MIDDOT} Opus"
 }
 
 @test "style: em dash 가 추적 파일 어디에도 없다" {
@@ -42,12 +40,11 @@ setup() {
 }
 
 @test "style: 가운뎃점이 산문에 없다 (UI 구분자만 예외)" {
-    # 예외는 화면 요소다. statusline 의 구분자, 배너의 항목 구분자, 그리고
-    # README 가 보여주는 상태줄 예시 출력. 셋 다 한국어 산문이 아니고,
-    # 바꾸면 제품 외형이 달라지거나 문서가 실제 화면과 어긋난다.
+    # 예외는 화면 요소인 배너의 항목 구분자 하나다. 한국어 산문이 아니고,
+    # 바꾸면 제품 외형이 달라진다. 상태줄은 2026-12-04 에 | 로 바꿨다.
     local hits
     hits="$(git -C "$REPO" grep -n -- "$MIDDOT" \
-            | grep -vF -e "$UI_STATUSLINE" -e "$UI_BANNER" -e "$UI_README_SAMPLE" || true)"
+            | grep -vF -e "$UI_BANNER" || true)"
     [ -z "$hits" ] || {
         echo "가운뎃점은 금지된 문장부호다. 문맥에 맞게 바꿔라."
         echo "  대등한 나열 -> ','   한 덩어리 개념 -> '과'/'와'/'나'   택일이나 구분 -> '/'"
@@ -56,16 +53,16 @@ setup() {
     }
 }
 
-@test "style: UI 구분자 예외가 실제로 그 세 곳뿐이다" {
+@test "style: UI 구분자 예외가 실제로 배너 한 곳뿐이다" {
     # 예외 목록이 조용히 넓어지는 것을 막는다. 새 UI 구분자가 필요하면
     # 위 테스트의 예외에 추가하는 결정을 사람이 명시적으로 내려야 한다.
     # LC_ALL=C 로 고정한다. 로케일에 따라 대소문자 정렬 순서가 달라져
     # 같은 집합인데 문자열 비교가 깨진다.
     local allowed
     allowed="$(git -C "$REPO" grep -l -- "$MIDDOT" | LC_ALL=C sort | tr '\n' ' ')"
-    [ "$allowed" = "README.md lib/banner.sh lib/statusline.sh " ] || {
+    [ "$allowed" = "lib/banner.sh " ] || {
         echo "가운뎃점을 가진 파일이 예상과 다르다: [$allowed]"
-        echo "기대: README.md lib/banner.sh lib/statusline.sh"
+        echo "기대: lib/banner.sh"
         false
     }
 }

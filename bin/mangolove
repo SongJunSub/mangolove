@@ -1421,13 +1421,11 @@ RNEOF
 )
     fi
 
-    # 상태줄: context 사용률, 비용, 모드 노출. MANGOLOVE_STATUSLINE=off 로 비활성(사용자 statusLine 보존).
+    # 상태줄: 모델, 작업 폴더, context 사용률. MANGOLOVE_STATUSLINE=off 로 비활성(사용자 statusLine 보존).
     local statusline_block=""
     if ! _ml_is_off "${MANGOLOVE_STATUSLINE:-on}" && [ -f "$statusline" ]; then
-        local eff_mode="monolith"
-        [ "${USE_CC_PLUGIN:-0}" = "1" ] && eff_mode="split"
         statusline_block=$(cat << SLEOF
-  "statusLine": { "type": "command", "command": "MANGOLOVE_STATUSLINE_MODE=${eff_mode} MANGOLOVE_STATUSLINE_DOD=${MANGOLOVE_DOD_GATE:-on} bash \\"${statusline}\\"", "padding": 0 },
+  "statusLine": { "type": "command", "command": "bash \\"${statusline}\\"", "padding": 0 },
 SLEOF
 )
     fi

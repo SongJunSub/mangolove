@@ -135,7 +135,7 @@ mangolove audit-methodology   # 방법론 파일 감사: 섹션별 부피, 강�
 차단된 건은 로컬 효능 원장에 기록돼 `mangolove efficacy`가 무엇을 잡았는지 보고합니다. 게이트가 강제하지 않고 넘긴 건(1회 우회, 다른 세션 소유의 DoD, 시도 상한 해제, 서브에이전트 대기 중이라 미룬 평가)도 따로 집계돼 게이트가 얼마나 자주 손을 떼는지 함께 보여줍니다. 두 수치는 합산하지 않습니다: 통과를 차단으로 세면 효능이 부풀어 판단 근거가 사라집니다.
 
 ### 상태줄 (기본 on)
-모든 `mangolove` 세션의 상태줄에 **모델, 작업 폴더, context 사용률**을 보여 줍니다(`MangoLove | Opus 5.5 | proj | Context 42%`). context 는 자동으로 압축되므로 용량을 아끼라는 안내는 붙이지 않습니다. 자체 statusLine 을 쓰면 `MANGOLOVE_STATUSLINE=off`.
+모든 `mangolove` 세션의 상태줄에 **모델, 생각 깊이, 작업 폴더와 브랜치, context 사용률, PR 리뷰 상태, 구독 사용 한도**를 보여 줍니다(`MangoLove | Opus 5.5 | High | crs (CRS-1436) | Context 42% | PR #2030 리뷰 대기 | 한도 5시간 23% 주간 41%`). 값이 없는 칸은 빠집니다. context 는 자동으로 압축되므로 용량을 아끼라는 안내는 붙이지 않습니다. 자체 statusLine 을 쓰면 `MANGOLOVE_STATUSLINE=off`.
 
 ### 재개 안내 (기본 on)
 프롬프트 캐시가 만료된 큰 대화를 `-c`/`-r` 로 재개하면 첫 요청이 컨텍스트 전체를 다시 캐시에 씁니다. 그 예상 비용이 1달러 이상이면 재개 직후 한 줄로 보여줍니다(`MangoLove: 마지막 응답 후 1시간 30분, 프롬프트 캐시가 만료됐습니다. 첫 요청이 컨텍스트 182K 토큰을 다시 캐시에 씁니다 (예상 $1.14).`). Claude Code 가 SessionStart 훅에 넘기는 값을 그대로 보여줄 뿐이고, 사용자에게만 보이며 모델에는 닿지 않습니다. 이어갈지 끊을지는 묻지도 권하지도 않습니다. 끄기: `MANGOLOVE_RESUME_NOTICE=off`. Claude Code v2.1.251 이상에서 동작합니다.

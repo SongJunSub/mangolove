@@ -240,3 +240,28 @@ load review_gate_helper
     [ "$status" -eq 0 ]
     grep -q '"type":"skip","phase":"review","kind":"env"' "$MANGOLOVE_DIR/efficacy/proj.jsonl"
 }
+
+@test "고장: 게이트가 비정상 종료하면 판정 없이 통과된 사실을 원장에 남긴다" {
+    # Claude Code 는 0, 2 가 아닌 종료를 "고장"으로 보고 명령을 그대로 진행시킨다.
+    # 기록이 없으면 고장으로 아무것도 안 한 것과 리뷰가 필요 없었던 것이 구별되지 않는다.
+    # 실제 고장 모양(set -u 아래 정의되지 않은 변수)을 게이트 파일 그대로 재현한다.
+    local broken="$MANGOLOVE_DIR/lib/review-gate-broken.sh"
+    sed 's/^if \[ "\${BASH_SOURCE\[0\]}" = "\${0}" \]; then$/do_pretooluse() { echo "$__undefined_for_test"; }\n&/' \
+        "$GATE" > "$broken"
+    grep -q '__undefined_for_test' "$broken"
+    _commit_external_api
+    # 훅은 세션 폴더에서 뜬다. 고장이 stdin 의 cwd 로 옮기기 전에 나도 그 프로젝트 원장에 남아야 한다.
+    run bash -c "cd '$REPO_DIR' && printf '%s' '$(_json_cmd "git push")' | bash '$broken' pretooluse"
+    [ "$status" -ne 0 ] && [ "$status" -ne 2 ]
+    [[ "$output" == *"비정상 종료"* ]]
+    grep -q '"type":"skip","phase":"review","kind":"crash"' "$MANGOLOVE_DIR/efficacy/proj.jsonl"
+}
+
+@test "고장: 정상 차단(2)과 통과(0)는 고장으로 기록하지 않는다" {
+    _commit_external_api
+    _gate "git push"
+    [ "$status" -eq 2 ]
+    _gate "git status"
+    [ "$status" -eq 0 ]
+    ! grep -q '"kind":"crash"' "$MANGOLOVE_DIR/efficacy/proj.jsonl"
+}

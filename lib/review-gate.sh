@@ -1746,6 +1746,15 @@ _record_fail_open() {
     if [ -f "$rec" ]; then bash "$rec" record-skip review "fail-open" 2>/dev/null || true; fi
 }
 
+# 게이트가 비정상 종료해 명령이 그대로 진행된 순간을 원장에 남긴다(pretooluse 의 EXIT trap).
+# 첫 줄에서 종료 코드를 읽는다: 다른 명령이 하나라도 먼저 돌면 $? 가 바뀐다.
+_record_crash() {
+    local rc=$? rec="$GATE_DIR/efficacy-recorder.sh"
+    [ "$rc" -eq 0 ] || [ "$rc" -eq 2 ] && return 0
+    echo "MangoLove review gate: 게이트가 비정상 종료해(rc=$rc) 판정 없이 통과됐습니다 (감사 대상)" >&2
+    if [ -f "$rec" ]; then bash "$rec" record-skip review "crash" 2>/dev/null || true; fi
+}
+
 # 우회 처리. 통과시키면 0, 우회가 아니면 1. (pretooluse 와 prepush 가 공유한다.)
 _bypassed() {
     local rec="$GATE_DIR/efficacy-recorder.sh"
@@ -2046,7 +2055,11 @@ do_status() {
 main() {
     case "${1:-}" in
         record)     do_record ;;
-        pretooluse) do_pretooluse ;;
+        # 정상 경로는 0(통과)과 2(차단)만 낸다. 그 밖의 종료는 게이트가 고장 나 Claude Code 가
+        # 명령을 그대로 진행시킨 경우라, 판정 불가(fail-open)와 같은 원장에 따로 남긴다.
+        # 남기지 않으면 "고장으로 아무것도 안 했다"가 "리뷰가 필요 없었다"와 구별되지 않는다.
+        pretooluse) trap _record_crash EXIT
+                    do_pretooluse ;;
         prepush)    shift; do_prepush "$@" ;;
         skip)       shift; do_skip "$@" ;;
         required)   required_skills "${2:-}" "${3:-false}" "${4:-false}" "${5:-false}"; echo ;;

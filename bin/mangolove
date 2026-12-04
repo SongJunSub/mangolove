@@ -101,7 +101,9 @@ _ml_instructions_file() {
 #             프롬프트 캐시를 놓치던 문제를 고쳤다(DoD 게이트가 쓰는 경로). doctor 가 경고한다.
 #   스냅샷 플래그: --system-prompt-snapshot 은 v2.1.257 에 생겼다(_ml_snapshot_args 참조).
 #   재개 필드: SessionStart 훅의 재개 비용 필드는 v2.1.251 부터 온다(lib/resume-notice.sh).
+#   훅 실패 동작: 훅의 onFailure 필드는 v2.1.295 에 생겼다(generate_session_settings 참조).
 ML_CLAUDE_RECOMMENDED="2.1.259"
+ML_ONFAILURE_MIN="2.1.295"
 ML_SNAPSHOT_FLAG_MIN="2.1.257"
 ML_RESUME_FIELDS_MIN="2.1.251"
 
@@ -1335,6 +1337,18 @@ generate_session_settings() {
     # 리뷰 게이트는 훅 두 개가 짝을 이룬다: PostToolUse(Skill) 로 "실제 실행된 스킬"을 원장에
     # 남기고, PreToolUse(Bash) 로 git push 시점에 코드가 계산한 트랙과 대조한다.
     # 자기보고가 아니라 도구 호출 사실이 근거다.
+    # 시크릿 게이트가 고장 나면(비정상 종료, 시간 초과, 실행 실패) 커밋을 막는다. 기본값은
+    # "그냥 진행"이라 고장 난 게이트가 아무 흔적 없이 시크릿을 들여보낸다. 한번 커밋된 시크릿은
+    # 지워도 회수되지 않으므로 커밋이 한 번 막히는 쪽을 택한다. 게이트는 정상 경로에서 0 과 2 만
+    # 낸다(lib/quality-gate.sh). 리뷰 게이트에는 걸지 않는다: 오탐 차단을 0 으로 다듬어 온
+    # 게이트라 고장은 막지 않고 감사 원장에 남긴다(review-gate.sh main 의 pretooluse).
+    # 이 필드를 모르는 CLI 가 설정 파일을 통째로 건너뛰면 게이트가 전부 빠지므로, 버전을 읽어
+    # 충족할 때만 싣는다.
+    local secret_onfail=""
+    if _ml_version_ge "$(_ml_claude_version)" "$ML_ONFAILURE_MIN"; then
+        secret_onfail=', "onFailure": "block"'
+    fi
+
     local review_pre="" review_post=""
     if ! _ml_is_off "${MANGOLOVE_REVIEW_GATE:-on}" && [ -f "$review" ]; then
         review_pre=$(cat << REVPREEOF
@@ -1433,7 +1447,7 @@ ${statusline_block}
       {
         "matcher": "Bash",
         "hooks": [
-          { "type": "command", "command": "GATE_SECRET=block bash \\"${gate}\\" pretooluse" }${review_pre}
+          { "type": "command", "command": "GATE_SECRET=block bash \\"${gate}\\" pretooluse"${secret_onfail} }${review_pre}
         ]
       }
     ]${review_post}${stop_block}${resume_block}

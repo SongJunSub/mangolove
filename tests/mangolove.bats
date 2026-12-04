@@ -390,6 +390,35 @@ STUB
     [ "$status" -eq 0 ]
 }
 
+# 훅이 비정상 종료하거나 시간을 넘기면 Claude Code 는 기본으로 명령을 그대로 진행시킨다.
+# 시크릿 게이트만 그때 막도록 onFailure 를 싣는다(커밋된 시크릿은 회수되지 않는다). 리뷰 게이트는
+# 오탐 0 을 지키려고 싣지 않는다. 필드를 모르는 CLI 에는 싣지 않는다.
+@test "session-settings: 시크릿 게이트만 고장 시 막고, 낮은 CLI 에는 싣지 않는다" {
+    command -v python3 >/dev/null 2>&1 || skip "needs python3"
+    local new="$TEST_DIR/ss-new.json" old="$TEST_DIR/ss-old.json"
+    run bash -c "source '$MANGOLOVE_DIR/bin/mangolove'
+      $(_stub_claude 2.1.336)
+      MANGOLOVE_REVIEW_GATE=on generate_session_settings '$new'"
+    [ "$status" -eq 0 ]
+    run bash -c "source '$MANGOLOVE_DIR/bin/mangolove'
+      $(_stub_claude 2.1.294)
+      MANGOLOVE_REVIEW_GATE=on generate_session_settings '$old'"
+    [ "$status" -eq 0 ]
+    run python3 - "$new" "$old" <<'PY'
+import json, sys
+def hooks(path):
+    d = json.load(open(path))
+    return [h for e in d["hooks"]["PreToolUse"] for h in e["hooks"]]
+new, old = hooks(sys.argv[1]), hooks(sys.argv[2])
+secret = [h for h in new if "quality-gate.sh" in h["command"]]
+review = [h for h in new if "review-gate.sh" in h["command"]]
+assert len(secret) == 1 and secret[0].get("onFailure") == "block", new
+assert len(review) == 1 and "onFailure" not in review[0], new
+assert all("onFailure" not in h for h in old), old
+PY
+    [ "$status" -eq 0 ] || { echo "$output"; false; }
+}
+
 @test "resume: 재개 플래그가 있으면 시스템 프롬프트 스냅샷을 끈다" {
     run bash -c "source '$MANGOLOVE_DIR/bin/mangolove'
       $(_stub_claude 2.1.293)

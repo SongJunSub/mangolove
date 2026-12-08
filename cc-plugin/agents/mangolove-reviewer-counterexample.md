@@ -1,6 +1,6 @@
 ---
 name: mangolove-reviewer-counterexample
-description: Large 트랙 3인 탈상관 리뷰의 반례 생성 렌즈. 코드를 읽는 대신 코드를 깨는 입력과 상태를 구성한다. 리뷰만 하고 코드는 고치지 않는다.
+description: Large 트랙 탈상관 리뷰의 반례 생성 렌즈. code-review와 함께 Large의 기본 리뷰를 맡는다. 코드를 읽는 대신 코드를 깨는 입력과 상태를 구성한다. 리뷰만 하고 코드는 고치지 않는다.
 tools: Read, Grep, Glob, Bash
 model: opus
 maxTurns: 120

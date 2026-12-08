@@ -19,15 +19,16 @@
 | 해결 접근 원칙, 구현 선택 원칙, 자동 행동 전환, 작업 규모 분류, 트랙별 필수 리뷰, 스킵 금지, 승인 원칙, 작은 편집 루프, 세션 위생, 진행 외부화, 장기 기억, 자가수정 루프, 경계면 교차검증, Dry-run 게이트 | **core.md** | 트랙 판정, 승인, **안전 절차** 전부 코어 상주 |
 | `## Large Track 워크플로` 헤더 | *(드롭)* | core.md의 "트랙 워크플로 상세" 포인터로 대체 |
 | 1~5단계: 분석, Spec, 7종 템플릿, 마이그레이션 전략, Spec 적대 리뷰, Product/Eng 리뷰, 최종 승인 | **skill: mangolove-spec** | Medium/Large Spec 단계 |
-| 6~10단계: 구현, 셀프 리뷰, 3인 find→verify, 변경 유형별 리뷰 중점, Dashboard, 완료 보고 | **skill: mangolove-large-review** | Large 구현~완료 |
+| 6~10단계: 구현, 셀프 리뷰, code-review + 반례 find→verify, 변경 유형별 리뷰 중점, Dashboard, 완료 보고 | **skill: mangolove-large-review** | Large 구현~완료 |
 | 서브에이전트 병렬 작업 규칙 | **skill: mangolove-subagent-worktree** | 병렬 작업 시에만 |
 | CI/CD 워크플로 작업 규칙 | **skill: mangolove-cicd** | CI/CD 변경 시에만 |
 | 신뢰성 게이트 | **core.md** | 메타원칙, 상주 |
 
 ## 에이전트
 
-`cc-plugin/agents/` 는 생성물이 아니라 손으로 관리하는 정의다. Large 트랙 3인 탈상관 리뷰의
-구성을 세션마다 즉흥으로 짓지 않기 위해 존재한다.
+`cc-plugin/agents/` 는 생성물이 아니라 손으로 관리하는 정의다. Large 트랙 탈상관 리뷰의
+구성을 세션마다 즉흥으로 짓지 않기 위해 존재한다. 2026-12-08부터 시범으로 반례 리뷰어와
+검증자만 기본으로 띄운다. 정독과 반증은 요청하거나 특히 위험한 변경에만 더한다.
 
 | 에이전트 | 렌즈 |
 |---|---|

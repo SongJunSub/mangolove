@@ -103,7 +103,7 @@ Trivial/Small 트랙은 위의 트랙 표만으로 충분하다 (구현 → 빌�
 | 스킬 | 언제 | 무엇 |
 |------|------|------|
 | `mangolove-spec` | Medium/Large 에서 Spec 작성, 리뷰 시 | 7종 Spec 템플릿, Spec 적대적 리뷰, Product/Engineering 리뷰, 최종 승인 형식 |
-| `mangolove-large-review` | Large 구현~완료 단계 | 구현 체크리스트, 셀프 리뷰, 3인 탈상관 find→verify 코드 리뷰, Dashboard, 완료 보고 |
+| `mangolove-large-review` | Large 구현~완료 단계 | 구현 체크리스트, 셀프 리뷰, code-review + 반례 리뷰와 find→verify, Dashboard, 완료 보고 |
 | `mangolove-subagent-worktree` | 다른 티켓, 브랜치를 병렬로 작업할 때 | worktree 격리 서브에이전트 실행, 상태 보고, 결과 재검증 규칙 |
 | `mangolove-cicd` | CI/CD, Actions, 빌드 설정 변경 시 | 외부 Action/CLI 검증, 버전 업 사용처 감사, 설정 diff 대조, 최소권한 규칙 |
 
@@ -139,12 +139,12 @@ FM
   cat <<'FM'
 ---
 name: mangolove-large-review
-description: "MangoLove Large 트랙 구현~완료 단계에서 사용한다. 구현 시 보안(OWASP, ISMS-P)/성능/에러 처리/스타일 체크리스트, 셀프 리뷰, 3인 탈상관(정독, 반증, 반례) find→verify 코드 리뷰, Review Readiness Dashboard, 완료 보고 산출물 형식을 제공한다. 최종 승인 후 구현, 리뷰, 커밋 준비 단계에서 호출한다."
+description: "MangoLove Large 트랙 구현~완료 단계에서 사용한다. 구현 시 보안(OWASP, ISMS-P)/성능/에러 처리/스타일 체크리스트, 셀프 리뷰, code-review + 반례 리뷰와 find→verify 검증, Review Readiness Dashboard, 완료 보고 산출물 형식을 제공한다. 최종 승인 후 구현, 리뷰, 커밋 준비 단계에서 호출한다."
 ---
 
 # MangoLove: 구현 & 코드 리뷰 (mangolove-large-review)
 
-이 스킬은 strict 방법론 Large 워크플로의 **구현 → 셀프 리뷰 → 3인 독립 코드 리뷰(find→verify) → Dashboard → 완료 보고** 단계 상세다.
+이 스킬은 strict 방법론 Large 워크플로의 **구현 → 셀프 리뷰 → 코드 리뷰(code-review + 반례, find→verify) → Dashboard → 완료 보고** 단계 상세다.
 앞 단계(분석, Spec, 사전 리뷰, 최종 승인)는 `mangolove-spec` 스킬과 코어에 있다.
 트랙 판정, 승인 원칙, 안전 절차는 **코어(core.md)** 가 단일 기준이다.
 

@@ -1,6 +1,6 @@
 ---
 name: mangolove-reviewer-refute
-description: Large 트랙 3인 탈상관 리뷰의 적대적 반증 렌즈. 변경이 틀렸다고 가정하고 그것을 증명하려 시도한다. 리뷰만 하고 코드는 고치지 않는다.
+description: Large 트랙 탈상관 리뷰의 적대적 반증 렌즈(시범 중에는 요청하거나 특히 위험한 변경에만 띄운다). 변경이 틀렸다고 가정하고 그것을 증명하려 시도한다. 리뷰만 하고 코드는 고치지 않는다.
 tools: Read, Grep, Glob, Bash
 model: opus
 maxTurns: 120

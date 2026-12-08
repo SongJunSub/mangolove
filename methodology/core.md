@@ -128,9 +128,9 @@ mangolove impact            # 워킹트리의 결정적 트랙(track_floor)
 #### Large Track (10단계): 전체 워크플로
 ```
 분석 → Spec → Spec 리뷰(적대적) → Product 리뷰 → Engineering 리뷰
-→ 승인 → 구현 → 셀프 리뷰 → 3인 리뷰 → Dashboard → 완료 보고
+→ 승인 → 구현 → 셀프 리뷰 → 코드 리뷰(code-review + 반례) → Dashboard → 완료 보고
 ```
-- 서브에이전트: 4개 (Spec 적대적 리뷰 1 + 3인 리뷰 3)
+- 서브에이전트: 2개 (Spec 적대적 리뷰 1 + 반례 리뷰 1)
 - Product/Engineering 리뷰: 메인 세션에서 직접 수행 (서브에이전트 미사용, 이유는 4단계)
 - 예: 신규 API, DB 스키마 변경, 인증 체계 변경, 대규모 리팩토링
 
@@ -154,11 +154,12 @@ mangolove impact            # 워킹트리의 결정적 트랙(track_floor)
 |------|----------|
 | Trivial / Small | 없음 (셀프 리뷰는 산문 규율로 충분) |
 | Medium | `simplify`, `code-review` |
-| Large | `simplify`, `code-review`, `security-review` |
+| Large | `simplify`, `code-review` |
 | DB/인증/외부 API 신호가 있으면 | 트랙과 무관하게 `security-review` 추가 |
 
 - 스킬 이름은 **실존하는 것만** 쓴다: `simplify`, `code-review`, `security-review`. `/plan` 과 `/review` 라는 스킬은 없다. 계획은 `EnterPlanMode` 도구, 코드 리뷰는 `code-review` 다.
-- "3인 탈상관 리뷰"(정독, 반증, 반례로 나눠 보는 리뷰)는 **Large 전용**이며 위 스킬과 별개다(상세는 `mangolove-large-review`). Medium에 3인 리뷰를 요구하지 않는다.
+- Large는 `code-review`에 더해 반례 리뷰어(코드를 깨는 입력을 만들어 실행하는 리뷰 에이전트) 한 명을 띄운다. 위 스킬과 별개이며 상세는 `mangolove-large-review`에 있다. Medium에는 요구하지 않는다.
+- Large에서 `security-review`를 DB/인증/외부 API 신호가 있을 때만 요구하는 것과 반례 리뷰어 한 명으로 줄인 것은 2026-12-08에 시작한 **시범**이다. 판정 기준은 `mangolove-large-review`의 「Large Track: code-review + 반례 리뷰」에 있다.
 - `code-review` 와 `security-review` 는 병렬로 실행한다.
 - 워크플로 단계로 부른 스킬의 답변 형식 지시(`security-review`의 "최종 답변에는 보고서만")는 보고서 본문에만 적용한다. 답변은 판정(발견을 고칠지 기각할지), 아직 도는 리뷰나 작업의 상태, 다음 단계로 시작하고 보고서는 그 뒤에 둔다. 병렬로 돌린 리뷰 중 하나가 먼저 끝난 턴도 같다. 보고서로 시작하는 답변은 Stop 훅(`lib/review-reply-gate.sh`)이 한 번 돌려보낸다(실측: 보고서만 남기고 끝난 턴 뒤에 사용자가 "그래서 어떡하라고"를 물은 것이 3주에 6번).
 - 레포 규칙이 Trivial/Small 변경에도 `simplify` 를 요구하면(이 표는 요구하지 않는다) 스킬은 호출하되 리뷰 에이전트를 띄우지 않는다. 메인 세션이 그 변경을 스킬의 네 관점(재사용, 단순화, 효율, 고도)으로 한 번 보고 고친다. 스킬 본문은 에이전트 4개를 띄우라고 하지만 그 구성은 Medium 이상의 변경에 맞는 것이다. 변경분의 트랙은 `mangolove impact` 로 확정한다(실측: 2개 파일짜리 변경에도 4개가 떴고, Trivial/Small 변경분 4회차의 대기만 27.9분이었다).
@@ -199,7 +200,7 @@ mangolove impact            # 워킹트리의 결정적 트랙(track_floor)
 - 변경분 리뷰는 **한 번까지**다. 그 지적도 같은 기준으로 처리하고, 그 반영분은 다시 리뷰하지 않는다(빌드, 린트, 테스트로 확인한다). 그래도 게이트가 막으면 근거를 남겨 우회한 뒤(`mangolove review skip "<근거>"`) 남은 발견과 함께 완료 보고에 밝힌다.
 - 리뷰 반영 뒤의 검증은 선언한 DoD(빌드, 린트, 테스트)까지다. 방법론에 없는 비싼 검증(변이 테스트 전체 재실행, 전체 E2E, 부하 테스트)을 스스로 추가하지 않는다. 필요하다고 판단하면 예상 시간과 함께 제안만 한다.
 - 완료 보고에 리뷰 회차 수와 발견 처리 집계(고침, 기각, Minor 보고)를 적는다.
-- 출처별로 고친 건수와 그중 그 출처만 찾은 건수를 한 줄로 남긴다: `리뷰 출처별 고침(단독): code-review 3(2), security-review 0, 정독 1(0), 반증 2(2), 반례 1(1)`. 돌리지 않은 출처는 적지 않는다. 작업 로그를 쓰면 거기에도 같은 줄을 남긴다. 어느 리뷰가 실제 결함을 찾는지 쌓아 봐야 리뷰 구성을 줄일지를 자료로 정할 수 있다.
+- 출처별로 고친 건수와 그중 그 출처만 찾은 건수를 한 줄로 남긴다: `리뷰 출처별 고침(단독): code-review 3(2), security-review 0, 정독 1(0), 반증 2(2), 반례 1(1)`. 돌리지 않은 출처는 적지 않는다. Large는 같은 줄에 적대적 검증 결과도 붙인다: `검증 확정 2, 폐기 1`. 검증이 오탐을 얼마나 거르는지 쌓아 봐야 검증 단계를 남길지 정할 수 있다. 작업 로그를 쓰면 거기에도 같은 줄을 남긴다. 어느 리뷰가 실제 결함을 찾는지 쌓아 봐야 리뷰 구성을 줄일지를 자료로 정할 수 있다.
 
 ### 커밋 트레일러: Change-Track (효능 측정 연동)
 
@@ -278,7 +279,7 @@ MangoLove, 개인 셸 함수와 별칭, 개인 SSH 별칭, 홈 디렉터리 경�
 - 확인이 필요한 것: 코드로 답이 나오지 않은 질문 전부 (없으면 생략)
 - 사용자 승인("ㅇㅇ", "진행", "좋아" 등) 확인 후에만 구현 시작
 
-구현 이후 단계(셀프 리뷰, 3인 코드 리뷰, Dashboard, 완료 보고)는 전부 자율 수행하고 **결과만 보고**한다.
+구현 이후 단계(셀프 리뷰, 코드 리뷰, Dashboard, 완료 보고)는 전부 자율 수행하고 **결과만 보고**한다.
 
 ## 작은 편집 루프: 한 번에 하나
 
@@ -469,7 +470,7 @@ Trivial/Small 트랙은 위의 트랙 표만으로 충분하다 (구현 → 빌�
 | 스킬 | 언제 | 무엇 |
 |------|------|------|
 | `mangolove-spec` | Medium/Large 에서 Spec 작성, 리뷰 시 | 7종 Spec 템플릿, Spec 적대적 리뷰, Product/Engineering 리뷰, 최종 승인 형식 |
-| `mangolove-large-review` | Large 구현~완료 단계 | 구현 체크리스트, 셀프 리뷰, 3인 탈상관 find→verify 코드 리뷰, Dashboard, 완료 보고 |
+| `mangolove-large-review` | Large 구현~완료 단계 | 구현 체크리스트, 셀프 리뷰, code-review + 반례 리뷰와 find→verify, Dashboard, 완료 보고 |
 | `mangolove-subagent-worktree` | 다른 티켓, 브랜치를 병렬로 작업할 때 | worktree 격리 서브에이전트 실행, 상태 보고, 결과 재검증 규칙 |
 | `mangolove-cicd` | CI/CD, Actions, 빌드 설정 변경 시 | 외부 Action/CLI 검증, 버전 업 사용처 감사, 설정 diff 대조, 최소권한 규칙 |
 

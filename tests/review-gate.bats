@@ -28,8 +28,10 @@ load review_gate_helper
     [ "$output" = "simplify code-review" ]
 }
 
-@test "policy: Large 는 security-review 까지" {
+@test "policy: 신호 없는 Large 는 simplify + code-review (security-review 는 신호가 있을 때만)" {
     run bash "$GATE" required Large false false false
+    [ "$output" = "simplify code-review" ]
+    run bash "$GATE" required Large false true false
     [ "$output" = "simplify code-review security-review" ]
 }
 

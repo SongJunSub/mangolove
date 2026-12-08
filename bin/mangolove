@@ -730,7 +730,14 @@ do_doctor() {
     echo -e "  \033[38;5;113m✓\033[0m Skills: ${skill_count}"
 
     # Methodology delivery (monolith / split) + cc-plugin health
-    echo -e "  \033[38;5;113m✓\033[0m Methodology mode: $(effective_methodology_mode)"
+    local eff_mode; eff_mode="$(effective_methodology_mode)"
+    if [ "$eff_mode" = "$MANGOLOVE_METHODOLOGY_MODE" ]; then
+        echo -e "  \033[38;5;113m✓\033[0m Methodology mode: ${eff_mode}"
+    else
+        # 설정과 실제가 다르면(빈 값, 오타, split 파일 누락) 세션은 경고 없이 monolith로 싣기도
+        # 한다. 원래 설정값을 함께 보여 줘야 왜 split이 아닌지 알 수 있다.
+        echo -e "  \033[38;5;220m△\033[0m Methodology mode: ${eff_mode} (설정값 '${MANGOLOVE_METHODOLOGY_MODE}': split이 아니거나 core.md/cc-plugin이 없음)"
+    fi
     if methodology_split_ready; then
         # "건너뜀"과 "실패"는 다른 상태다. 한 줄로 뭉개면 깨진 플러그인이 claude 미설치처럼
         # 보이고, claude 는 깨진 --plugin-dir 를 조용히 미로드한다. 실패면 사유를 보여준다.
@@ -979,8 +986,8 @@ methodology_split_ready() {
     [ -f "$CORE_METHODOLOGY_FILE" ] && [ -f "$CC_PLUGIN_DIR/.claude-plugin/plugin.json" ]
 }
 
-# 세션이 실제로 싣는 방법론 전달 방식. 설정이 정확히 split 이고 core.md 와 cc-plugin 이 있을
-# 때만 split 이고, 그 밖(빈 값, 오타, 파일 누락)은 전부 monolith 다. 진단이 실제와 갈라지지
+# 세션이 실제로 싣는 방법론 전달 방식. 설정이 정확히 split이고 core.md와 cc-plugin이 있을
+# 때만 split이고, 그 밖(빈 값, 오타, 파일 누락)은 전부 monolith다. 진단이 실제와 갈라지지
 # 않도록 모드를 보여 주거나 넘기는 곳은 모두 이 판정을 쓴다.
 effective_methodology_mode() {
     if [ "$MANGOLOVE_METHODOLOGY_MODE" = "split" ] && methodology_split_ready; then
@@ -1181,6 +1188,21 @@ main() {
                     exit 1
                 fi
                 ;;
+            # --model은 claude에 그대로 넘기지 않고 설정값을 덮어쓴다. 그래야 배너가 실제 세션
+            # 모델을 보여 주고, claude가 --model을 두 번 받지 않는다.
+            --model)
+                if [ -n "${2:-}" ]; then
+                    MANGOLOVE_MODEL="$2"
+                    shift 2
+                else
+                    remaining_args+=("$1")
+                    shift
+                fi
+                ;;
+            --model=*)
+                MANGOLOVE_MODEL="${1#--model=}"
+                shift
+                ;;
             *)
                 remaining_args+=("$1")
                 shift
@@ -1235,7 +1257,7 @@ main() {
     # Show banner
     if [ "$MANGOLOVE_SHOW_BANNER" = "true" ]; then
         # config.sh 값은 내보내지 않으므로(훅 프로세스에 닿지 않게 하는 설계) 배너가 보여 줄
-        # 모델은 여기서 넘긴다.
+        # 모델은 여기서 넘긴다. CLI의 --model도 위 인자 처리에서 이 값에 들어온다.
         MANGOLOVE_MODEL="$MANGOLOVE_MODEL" bash "$BANNER_SCRIPT"
     fi
 

@@ -327,27 +327,40 @@ assert any('dod-gate.sh' in c for c in cmds(off)), cmds(off)
     [[ "$output" == *"Methodology mode: split"* ]]
 }
 
-@test "doctor: 세션처럼 판정한다 (빈 값이나 core.md/cc-plugin 이 없는 split 은 monolith)" {
-    # 세션은 정확히 split 이고 core.md 와 cc-plugin 이 있을 때만 split 으로 싣는다.
-    # doctor 가 설정값만 보고 split 이라 하면 실제와 다른 진단을 낸다.
+@test "doctor: 세션처럼 판정한다 (빈 값이나 core.md/cc-plugin이 없는 split은 monolith)" {
+    # 세션은 정확히 split이고 core.md와 cc-plugin이 있을 때만 split으로 싣는다.
+    # doctor가 설정값만 보고 split이라 하면 실제와 다른 진단을 낸다. 다르면 설정값도 보여 준다.
     cd "$TEST_DIR"
     run bash "$MANGOLOVE_DIR/bin/mangolove" doctor
     [[ "$output" == *"Methodology mode: monolith"* ]]
     _fake_cc_plugin
-    echo 'MANGOLOVE_METHODOLOGY_MODE=' >> "$MANGOLOVE_DIR/config.sh"
+    echo 'MANGOLOVE_METHODOLOGY_MODE=Split' >> "$MANGOLOVE_DIR/config.sh"
     run bash "$MANGOLOVE_DIR/bin/mangolove" doctor
-    [[ "$output" == *"Methodology mode: monolith"* ]]
+    [[ "$output" == *"Methodology mode: monolith (설정값 'Split'"* ]]
 }
 
-@test "banner: config.sh 에 적은 모델을 배너에 보여 준다" {
+@test "banner: config.sh에 적은 모델을 배너에 보여 준다" {
     # config.sh 값은 하위 스크립트에 자동으로 닿지 않는다(내보내지 않는 설계). 배너는
-    # bin/mangolove 가 값을 넘겨야 설정한 모델을 보여 준다.
+    # bin/mangolove가 값을 넘겨야 설정한 모델을 보여 준다.
     _fake_claude_recording
     printf 'MANGOLOVE_SHOW_BANNER=true\nMANGOLOVE_MODEL=claude-banner-test\n' >> "$MANGOLOVE_DIR/config.sh"
     mkdir -p "$TEST_DIR/plain" && cd "$TEST_DIR/plain"
     run env HOME="$TEST_DIR" PATH="$TEST_DIR/fakebin:$PATH" bash "$MANGOLOVE_DIR/bin/mangolove" "hi" </dev/null
     [ "$status" -eq 0 ]
     [[ "$output" == *"Model"*"claude-banner-test"* ]]
+}
+
+@test "banner: CLI의 --model이 설정값을 덮고 claude에는 한 번만 넘어간다" {
+    _fake_claude_recording
+    printf 'MANGOLOVE_SHOW_BANNER=true\nMANGOLOVE_MODEL=claude-config-model\n' >> "$MANGOLOVE_DIR/config.sh"
+    mkdir -p "$TEST_DIR/plain" && cd "$TEST_DIR/plain"
+    run env HOME="$TEST_DIR" PATH="$TEST_DIR/fakebin:$PATH" bash "$MANGOLOVE_DIR/bin/mangolove" --model claude-cli-model "hi" </dev/null
+    [ "$status" -eq 0 ]
+    [[ "$output" == *"Model"*"claude-cli-model"* ]]
+    [ "$(grep -cx -- '--model' "$TEST_DIR/switch-calls")" -eq 1 ]
+    grep -qx -- 'claude-cli-model' "$TEST_DIR/switch-calls"
+    run grep -qx -- 'claude-config-model' "$TEST_DIR/switch-calls"
+    [ "$status" -ne 0 ]
 }
 
 @test "flags: off 뿐 아니라 false/0/no 도 끄기로 해석한다" {

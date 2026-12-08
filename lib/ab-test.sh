@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # ─────────────────────────────────────────────
-# MangoLove: End-to-End A/B Harness  [Phase 4 / v2 skeleton]
+# MangoLove: End-to-End A/B Test  [Phase 4 / v2 skeleton]
 #
 # 질문: "방법론(mangolove)이 맨 claude보다 실제로 더 나은 결과를 내는가?"
-# 이 하네스는 그 비교를 위한 **측정 도구**다. 두 부분으로 나뉜다: 정직성이 핵심:
+# 이 실험 도구는 그 비교를 위한 **측정 도구**다. 두 부분으로 나뉜다: 정직성이 핵심:
 #
 #   ① 결과 채점 엔진: build/test, 트랙선언을 결정적으로 채점(impact-score, 체크 명령 재사용).
 #      여기 내장 arm 은 **demo(손수 작성)**: 엔진이 좋은/나쁜 결과를 구별하는지 *자체 검증*할 뿐,
@@ -18,7 +18,7 @@
 # 절대 과장 금지: "mangolove > claude"는 ②를 충분한 반복으로 돌렸을 때만, 분포와 함께 말할 수
 # 있다. ①은 측정 기계의 자체 검증이다.
 #
-# 사용: ab-harness.sh report | engine | live [claude plugin eval 옵션...]
+# 사용: ab-test.sh report | engine | live [claude plugin eval 옵션...]
 # ─────────────────────────────────────────────
 set -uo pipefail
 
@@ -73,11 +73,11 @@ ab_engine_selftest() {
 }
 
 # 엔진이 좋은 결과는 전부 통과, 나쁜 결과는 전부 실패로 채점했는가. 아니면 회귀다:
-# 채점 엔진이 고장 나도 하네스가 성공으로 끝나면 그 위의 live 수치도 믿을 수 없다.
+# 채점 엔진이 고장 나도 실험이 성공으로 끝나면 그 위의 live 수치도 믿을 수 없다.
 _engine_ok() { [ "$ENG_GOOD" = "build:1 track:1" ] && [ "$ENG_BAD" = "build:0 track:0" ]; }
 
 report() {
-    echo "A/B 하네스 (Phase 4 v2, 방법론 vs 맨 claude)"
+    echo "A/B 비교 실험 (Phase 4 v2, 방법론 vs 맨 claude)"
     echo "[정직] ①은 채점 엔진 자체검증(demo arm, 실제 모델 출력 아님)."
     echo "       실모델 A/B 수치는 'mangolove ab live' 가 낸다(claude plugin eval: 과금, 비결정성, CI 미실행)."
     echo ""
@@ -131,7 +131,7 @@ main() {
             printf 'engine selftest: good[%s] bad[%s]\n' "$ENG_GOOD" "$ENG_BAD"
             _engine_ok
             ;;
-        *) echo "usage: ab-harness.sh {report|engine|live}" >&2; exit 2 ;;
+        *) echo "usage: ab-test.sh {report|engine|live}" >&2; exit 2 ;;
     esac
 }
 

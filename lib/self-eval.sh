@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ─────────────────────────────────────────────
-# MangoLove: Deterministic Self-Eval Harness  [Phase 4 / v1]
+# MangoLove: Deterministic Self-Eval  [Phase 4 / v1]
 #
 # 방법론의 **결정적 부품**(impact-score 트랙 분류)이 "스펙대로 동작하는가"를
 # 라벨된 픽스처에 대해 LLM 없이 측정한다. 결과는 재현 가능하고 CI 에 올릴 수 있다.
@@ -11,12 +11,12 @@
 # 정직성 원칙:
 # - 점수를 부풀리지 않도록 **known-gap 픽스처**(커버 안 되는 스택 등 결정적 부품이 *원리상*
 #   못 잡는 경우)를 함께 싣고, 별도로 표기한다(회귀 임계엔 미포함, 리포트엔 노출: 침묵 캡 금지).
-# - 이 하네스는 **결정적 계층만** 측정한다. "방법론이 모델 행동을 바꾸는가"의 end-to-end A/B는
+# - 이 자가평가는 **결정적 계층만** 측정한다. "방법론이 모델 행동을 바꾸는가"의 end-to-end A/B는
 #   실세션이 필요하므로 v2 범위(여기서 측정하지 않음: 과장 금지).
 #
 # 사용:
-#   eval-harness.sh report   결정적 부품 전체 평가(사람용)
-#   eval-harness.sh impact   impact 트랙 보정도만
+#   self-eval.sh report   결정적 부품 전체 평가(사람용)
+#   self-eval.sh impact   impact 트랙 보정도만
 # 종료코드: 회귀(비-known-gap 픽스처 실패)가 있으면 1, 전부 통과면 0.
 # ─────────────────────────────────────────────
 set -uo pipefail
@@ -122,7 +122,7 @@ main() {
             [ -n "$IMP_MISS" ] && printf '%b\n' "$IMP_MISS"
             _impact_ok
             ;;
-        *) echo "usage: eval-harness.sh {report|impact}" >&2; exit 2 ;;
+        *) echo "usage: self-eval.sh {report|impact}" >&2; exit 2 ;;
     esac
 }
 

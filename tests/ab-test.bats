@@ -1,6 +1,6 @@
 #!/usr/bin/env bats
 # ─────────────────────────────────────────────
-# MangoLove: A/B Harness (Phase 4 v2 skeleton)
+# MangoLove: A/B Test (Phase 4 v2 skeleton)
 # 결과 채점 엔진(자체검증), 정직 라벨, live arm 배선을 검증한다.
 # ─────────────────────────────────────────────
 
@@ -14,7 +14,7 @@ teardown() {
     teardown_test_env
 }
 
-AB() { echo "$MANGOLOVE_DIR/lib/ab-harness.sh"; }
+AB() { echo "$MANGOLOVE_DIR/lib/ab-test.sh"; }
 
 @test "ab: scoring engine distinguishes good vs bad results (self-test)" {
     run bash "$(AB)" engine
@@ -158,7 +158,7 @@ _check_eval_cases() {
     [ "$n" -ge 1 ]
 }
 
-# ── teeth: 채점 엔진이 고장 나면 하네스가 잡는가 ──
+# ── teeth: 채점 엔진이 고장 나면 실험이 잡는가 ──
 
 @test "ab: 채점 엔진이 고장 나면 회귀로 잡는다 (exit 1)" {
     # impact-score가 판정을 내지 못하면 좋은 arm도 track:0이 된다
@@ -171,10 +171,10 @@ _check_eval_cases() {
     [[ "$output" == *"회귀 감지"* ]]
 }
 
-@test "ab: mangolove ab dispatches to the harness" {
+@test "ab: mangolove ab dispatches to the A/B test" {
     cp "$BATS_TEST_DIRNAME/../bin/mangolove" "$MANGOLOVE_DIR/bin/mangolove"
     chmod +x "$MANGOLOVE_DIR/bin/mangolove"
     run bash "$MANGOLOVE_DIR/bin/mangolove" ab
     [ "$status" -eq 0 ]
-    [[ "$output" == *"A/B 하네스"* ]]
+    [[ "$output" == *"A/B 비교 실험"* ]]
 }

@@ -149,3 +149,21 @@ teardown() {
     [ "$sum" = "$total" ]
     [[ "$output" != *"코드 펜스가 홀수개"* ]]
 }
+
+@test "audit: 전달 방식 설정이 없으면 제품 기본값(split)으로 표시한다" {
+    # 예전에는 monolith 로 표시해, 실제로는 core.md 만 싣는 세션을 전체 주입으로 보고했다.
+    run env -u MANGOLOVE_METHODOLOGY_MODE MANGOLOVE_METHODOLOGY_SRC="$FIX" bash "$AUD" report
+    [ "$status" -eq 0 ]
+    [[ "$output" == *"현재 전달 모드: split"* ]]
+    run env MANGOLOVE_METHODOLOGY_MODE=monolith MANGOLOVE_METHODOLOGY_SRC="$FIX" bash "$AUD" report
+    [[ "$output" == *"현재 전달 모드: monolith"* ]]
+}
+
+@test "audit: mangolove audit-methodology 는 설정 파일의 전달 방식을 넘긴다" {
+    cp "$BATS_TEST_DIRNAME/../bin/mangolove" "$MANGOLOVE_DIR/bin/mangolove"
+    echo 'MANGOLOVE_METHODOLOGY_MODE=monolith' >> "$MANGOLOVE_DIR/config.sh"
+    run env -u MANGOLOVE_METHODOLOGY_MODE MANGOLOVE_METHODOLOGY_SRC="$FIX" \
+        bash "$MANGOLOVE_DIR/bin/mangolove" audit-methodology
+    [ "$status" -eq 0 ]
+    [[ "$output" == *"현재 전달 모드: monolith"* ]]
+}

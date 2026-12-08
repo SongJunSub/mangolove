@@ -1083,7 +1083,8 @@ main() {
             ;;
         audit-methodology)
             shift
-            bash "$AUDIT_SCRIPT" "${1:-report}"
+            # 기본값과 config.sh 를 거친 실제 전달 방식을 넘긴다. 넘기지 않으면 감사가 자기 기본값으로 추측한다.
+            MANGOLOVE_METHODOLOGY_MODE="$MANGOLOVE_METHODOLOGY_MODE" bash "$AUDIT_SCRIPT" "${1:-report}"
             exit 0
             ;;
         eval)

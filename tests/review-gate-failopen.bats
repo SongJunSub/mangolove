@@ -54,7 +54,7 @@ load review_gate_helper
     [ "$status" -eq 2 ]
 }
 
-@test "범위: 후행 슬래시 디렉토리도 그 아래를 커버한다 (git pathspec)" {
+@test "범위: 후행 슬래시 디렉터리도 그 아래를 커버한다 (git pathspec)" {
     mkdir -p "$REPO_DIR/lib"
     printf 'const a = await axios.get("https://api.example.com/a")\n' > "$REPO_DIR/lib/a.js"
     _run_all_reviews 'high lib/'
@@ -95,8 +95,8 @@ load review_gate_helper
 # ── 보안 리뷰가 실증한 우회 (둘 다 조용한 과대 인정이었다) ─────
 
 @test "보안: 이름이 겹치는 로컬 경로가 원격 참조를 가리지 않는다" {
-    # 공격자가 브랜치에 1952/ 디렉토리를 심어 두면, /code-review 1952(원격 PR 리뷰)가
-    # 그 디렉토리를 봤다고 기록됐다. 원격 참조 판정을 경로 검사보다 먼저 한다.
+    # 공격자가 브랜치에 1952/ 디렉터리를 심어 두면, /code-review 1952(원격 PR 리뷰)가
+    # 그 디렉터리를 봤다고 기록됐다. 원격 참조 판정을 경로 검사보다 먼저 한다.
     mkdir -p "$REPO_DIR/1952"
     echo decoy > "$REPO_DIR/1952/decoy.js"
     printf 'const a = await axios.get("https://api.example.com/a")\n' > "$REPO_DIR/real.js"
@@ -109,7 +109,7 @@ load review_gate_helper
         ! grep -q "1952/decoy.js" "$REPO_DIR/.git/mangolove/.review-covered"
 }
 
-@test "보안: 브랜치 이름과 같은 디렉토리가 있어도 브랜치 리뷰로 본다" {
+@test "보안: 브랜치 이름과 같은 디렉터리가 있어도 브랜치 리뷰로 본다" {
     _make_sibling feature-x
     mkdir -p "$REPO_DIR/feature-x"
     echo decoy > "$REPO_DIR/feature-x/decoy.js"

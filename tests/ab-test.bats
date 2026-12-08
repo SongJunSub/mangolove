@@ -94,9 +94,9 @@ FAKE
     [ ! -e "$TEST_DIR/eval-args" ]
 }
 
-# $1=evals 디렉토리. 케이스마다 프롬프트와 타입이 있는 grader 가 있는지 보고, 케이스 수를 낸다.
-# 케이스가 아닌 것으로 건너뛰는 디렉토리는 이름으로 정해 둔 둘(results, mocks)뿐이다. 그 밖의
-# 디렉토리에 prompt.md 도 case.yaml 도 없으면 프롬프트를 빠뜨린 케이스이므로 실패다.
+# $1=evals 디렉터리. 케이스마다 프롬프트와 타입이 있는 grader 가 있는지 보고, 케이스 수를 낸다.
+# 케이스가 아닌 것으로 건너뛰는 디렉터리는 이름으로 정해 둔 둘(results, mocks)뿐이다. 그 밖의
+# 디렉터리에 prompt.md 도 case.yaml 도 없으면 프롬프트를 빠뜨린 케이스이므로 실패다.
 _check_eval_cases() {
     local d g n=0
     for d in "$1"/*/; do
@@ -127,7 +127,7 @@ _check_eval_cases() {
 }
 
 @test "evals: ab live 가 남긴 results/ 는 케이스로 세지 않는다" {
-    # 결과 디렉토리는 gitignore 대상이라 눈에 안 띈다. 케이스로 세면 한 번 돌린 뒤 이 테스트가 깨진다.
+    # 결과 디렉터리는 gitignore 대상이라 눈에 안 띈다. 케이스로 세면 한 번 돌린 뒤 이 테스트가 깨진다.
     cp -R "$(PLUGIN)/evals" "$TEST_DIR/evals"
     mkdir -p "$TEST_DIR/evals/results/2026-10-08T00-00-00"
     echo '{}' > "$TEST_DIR/evals/results/2026-10-08T00-00-00/aggregate-result.json"
@@ -138,7 +138,7 @@ _check_eval_cases() {
     [ "$output" = "$before" ]
 }
 
-@test "evals: 실행 결과 디렉토리는 git 이 무시한다" {
+@test "evals: 실행 결과 디렉터리는 git 이 무시한다" {
     # 무시 규칙은 루트 .gitignore 가 아니라 cc-plugin/evals/.gitignore 에 있다(루트 파일을 바꾸면
     # 옛 게이트가 줄을 덧붙여 둔 설치본의 업데이트가 막힌다).
     run git -C "$BATS_TEST_DIRNAME/.." check-ignore -q cc-plugin/evals/results/2026-01-01/aggregate-result.json

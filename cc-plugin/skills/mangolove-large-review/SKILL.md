@@ -5,7 +5,7 @@ description: "MangoLove Large 트랙 구현~완료 단계에서 사용한다. �
 
 # MangoLove: 구현 & 코드 리뷰 (mangolove-large-review)
 
-이 스킬은 strict 방법론 Large 워크플로우의 **구현 → 셀프 리뷰 → 3인 독립 코드 리뷰(find→verify) → Dashboard → 완료 보고** 단계 상세다.
+이 스킬은 strict 방법론 Large 워크플로의 **구현 → 셀프 리뷰 → 3인 독립 코드 리뷰(find→verify) → Dashboard → 완료 보고** 단계 상세다.
 앞 단계(분석, Spec, 사전 리뷰, 최종 승인)는 `mangolove-spec` 스킬과 코어에 있다.
 트랙 판정, 승인 원칙, 안전 절차는 **코어(core.md)** 가 단일 기준이다.
 
@@ -234,7 +234,7 @@ Trivial/Small Track은 Dashboard 없이 빌드/린트/테스트 + DoD 한 줄 �
 하나라도 FAIL이면 해당 단계로 돌아가 수정하고 그 단계의 체크를 다시 돌린 뒤 Dashboard 를 재출력한다. 수정 뒤에 리뷰를 다시 돌릴지는 게이트가 정한다(코어의 「리뷰 발견 처리와 종료 조건」).
 
 ### 10단계: 완료 보고
-해당 트랙의 워크플로우 전항목 통과 후 보고. **"PASS"만 보고하지 않는다. 사람이 검증할 수 있는 산출물 경로/링크를 함께 제시한다.**
+해당 트랙의 워크플로 전항목 통과 후 보고. **"PASS"만 보고하지 않는다. 사람이 검증할 수 있는 산출물 경로/링크를 함께 제시한다.**
 
 #### 산출물(Verification Artifact) 원칙
 - "PASS" 같은 boolean 결과만 적지 말고, 누구나 열어볼 수 있는 **실물 경로 또는 URL**을 함께 제시한다

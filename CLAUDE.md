@@ -32,7 +32,7 @@
 - 같은 `core.hooksPath` 로 `.githooks/pre-push` 도 걸린다. 리뷰 게이트를 터미널 직접 push
   에도 적용한다(판정은 `lib/review-gate.sh prepush` 에 위임, 로직 복제 없음).
 
-## 메서드러지 전달 구조 (개선 #1 이후)
+## 방법론 전달 구조 (개선 #1 이후)
 - 방법론 단일 출처: `methodology/strict.md`.
 - `methodology/core.md` 와 `cc-plugin/skills/*` 는 **`lib/gen-methodology.sh` 로 strict.md 에서 생성**한다
   (손으로 편집 금지, 드리프트 방지 테스트가 재생성 일치를 강제한다).

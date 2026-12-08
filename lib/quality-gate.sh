@@ -11,7 +11,7 @@
 #                                #   (git commit 일 때만 게이트, 실패 시 exit 2 = 도구 호출 차단)
 #
 # 우회(감사됨): MANGOLOVE_SKIP_GATE=1
-# 설정: 같은 디렉토리의 gate.conf (GATE_LINT/GATE_TEST = block|warn|off, LINT_CMD/TEST_CMD)
+# 설정: 같은 디렉터리의 gate.conf (GATE_LINT/GATE_TEST = block|warn|off, LINT_CMD/TEST_CMD)
 # ─────────────────────────────────────────────
 set -uo pipefail
 

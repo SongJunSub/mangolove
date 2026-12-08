@@ -84,7 +84,7 @@ IMPACT="$GATE_DIR/impact-score.sh"
 # 않고 공유가 통과한다**(실증됨: 위조 원장을 실은 브랜치에서 종료코드 0).
 # .git/ 아래는 checkout 이 절대 쓰지 않으므로 이 경로 자체가 사라진다. 링크드 worktree 에서는
 # git-dir 이 worktree 별로 갈리는데, 리뷰 상태도 worktree 별인 것이 맞다.
-# 비-git 디렉토리에서는 빈 값이 되고, 그때는 어차피 게이트가 fail-open 한다.
+# 비-git 디렉터리에서는 빈 값이 되고, 그때는 어차피 게이트가 fail-open 한다.
 _ml_state_dir() {
     local g; g="$(git rev-parse --absolute-git-dir 2>/dev/null)" || return 0
     [ -n "$g" ] || return 0
@@ -94,7 +94,7 @@ _ml_state_dir() {
 # 엉뚱한 레포의 .git 을 가리킨다. 여기서는 기본값만 두고 _ml_init_state 로 다시 잡는다.
 STATE_DIR=""
 
-# 경로 $1 의 디렉토리 항목이 git 인덱스에 올라 있는가. $2 를 주면 그 모드로 올라 있는 것만 본다.
+# 경로 $1 의 디렉터리 항목이 git 인덱스에 올라 있는가. $2 를 주면 그 모드로 올라 있는 것만 본다.
 # 추적되는 게이트 상태는 브랜치가 실어 온 위조본이다. 이 파일들은 세션이 만드는 일시 상태라
 # 추적될 수 없고, 추적된 사본이 있다는 것 자체가 변조 신호다.
 #
@@ -173,7 +173,7 @@ _ml_init_state() {
     STATE_DIR="${1:+$1/mangolove}"
     [ -n "$STATE_DIR" ] || STATE_DIR="$(_ml_state_dir)"
     [ -n "$STATE_DIR" ] || return 0
-    # 우회 파일은 워크트리 루트에 고정한다. cwd 상대로 두면 하위 디렉토리에서 남긴 우회를 루트에서 판정하는
+    # 우회 파일은 워크트리 루트에 고정한다. cwd 상대로 두면 하위 디렉터리에서 남긴 우회를 루트에서 판정하는
     # 게이트가 못 찾아, 안내대로 우회했는데 다시 막혔다.
     [ -n "$top" ] || top="$(git rev-parse --show-toplevel 2>/dev/null)"
     [ -n "$top" ] && SKIP_REL="$top/.mangolove/.review-skip"
@@ -184,7 +184,7 @@ _ml_init_state() {
     USED_REL="$STATE_DIR/.review-skip.used"
 }
 
-# .mangolove/ 는 프로젝트가 버전관리할 수도 있는 디렉토리다(.mangolove/hooks/ 는 감사 대상).
+# .mangolove/ 는 프로젝트가 버전관리할 수도 있는 디렉터리다(.mangolove/hooks/ 는 감사 대상).
 # 그러니 통째로 무시하지 않고, 게이트가 만드는 **일시 파일만** 자기 자신을 무시하게 한다.
 # 없으면 만들고, 있으면 **빠진 줄만 덧붙인다**: "없을 때만 생성"이던 옛 동작은 먼저 심은
 # 게이트가 이겨서, 나중에 추가된 패턴(.review-skip)이 그 레포에서 영영 누락됐다. 누락된
@@ -218,7 +218,7 @@ _ml_seed_gitignore() {
     [ -L "$f" ] && return 0
     # 그 .gitignore 를 git 이 추적하고 있으면 거기에 덧붙이지 않는다. 덧붙이면 작업 트리가
     # "로컬 수정 있음"이 된다. 프로젝트가 .mangolove/.gitignore 를 버전관리하는 경우가 그렇고,
-    # 홈 디렉토리에서 돌린 세션도 그렇다: 홈의 .mangolove 는 곧 MangoLove 설치본이라 그 루트
+    # 홈 디렉터리에서 돌린 세션도 그렇다: 홈의 .mangolove 는 곧 MangoLove 설치본이라 그 루트
     # .gitignore 가 추적 파일이다. 실제로 설치본이 그렇게 더러워져, .gitignore 를 바꾸는 업데이트의
     # git pull 이 거부되고 mangolove 가 뜨지 않게 됐다. 추적 파일이면 로컬 전용 무시 규칙의
     # 자리인 .git/info/exclude 에, 저장소 루트 기준 경로로 심는다.
@@ -237,7 +237,7 @@ _ml_seed_gitignore() {
         prefix="/$prefix"
         # 리뷰 상태 파일은 이름을 하나씩 적지 않고 묶어서 가린다(원장, 커버리지, 임시 파일, 옛
         # 버전이 남긴 것까지). git 프로젝트에서는 .git 아래에 쓰이지만, git 이 아닌 폴더(홈
-        # 디렉토리)에서 돌린 세션은 작업 폴더에 쓴다. 그 작업 폴더가 곧 설치본이다.
+        # 디렉터리)에서 돌린 세션은 작업 폴더에 쓴다. 그 작업 폴더가 곧 설치본이다.
         patterns=(dod.sh .dod-gate-attempts ".review-*")
         mkdir -p "${f%/*}" 2>/dev/null || return 0
         # f 가 exclude 경로로 바뀌었다. 그 파일도 링크일 수 있으므로 다시 본다.
@@ -413,18 +413,18 @@ EOF
 # 원장을 본다(2026-09-10: crs 세션에서 crs-admin-web push 가 crs 기준으로 판정됐다).
 #
 # 명령 전체를 awk 하나로 한 번만 읽는다. 따옴표와 $( ) 밖의 연산자에서 단순 명령으로 가르고(따옴표를
-# 무시하고 가르면 `git commit -m "wip; git push"` 의 메시지가 push 가 된다), 단순 명령마다 디렉토리
+# 무시하고 가르면 `git commit -m "wip; git push"` 의 메시지가 push 가 된다), 단순 명령마다 디렉터리
 # 이동과 변수를 따라가 push 인자까지 푼다. 레포, dry-run/삭제 여부, refspec 을 서로 다른 토크나이저로
 # 따로 읽으면 규칙이 갈라진다(한쪽만 변수를 풀어 조용히 샜다).
 #
-# 출력: 판정할 push 마다 "<디렉토리>\t<rev>". 입력 끝의 PARSER_END 줄까지 읽었으면 마지막에 "!\tEND"
+# 출력: 판정할 push 마다 "<디렉터리>\t<rev>". 입력 끝의 PARSER_END 줄까지 읽었으면 마지막에 "!\tEND"
 # 를 낸다(앞 단계 어디서 죽어도 표시가 없어 호출자가 감사로 돌린다). git 도 셸도 못 찾았는데 문자열이
 # push 모양이면 "?\t?" 를 낸다(호출자가 막지 않고 감사한다).
 # 따라가는 것: cd/pushd, git -C(누적), NAME=값(export 포함), 명령 밖에서 정해진 환경변수, for NAME in
 #   값들, ~, $HOME, $PWD, sh/bash -c(옵션과 래퍼가 붙어도), eval, $( ). 서브셸 ( ), 파이프라인,
 #   백그라운드, $( ), sh -c 안의 cd 는 밖으로 새지 않게 한다. dry-run(-n)과 삭제(-d, :dst)는 내지 않는다.
 # 풀 수 없는 것은 **바뀌지 않은 것으로 본다**: 풀 수 없는 cd/-C("$(git rev-parse --show-toplevel)",
-#   cd -)는 디렉토리를 그대로 두고, 명령치환 refspec("$(git branch --show-current)")은 HEAD 로 본다.
+#   cd -)는 디렉터리를 그대로 두고, 명령치환 refspec("$(git branch --show-current)")은 HEAD 로 본다.
 #   흔한 형태가 세션 레포와 현재 브랜치를 가리키고, 옛 게이트도 같은 추정으로 판정했다(판정 불가로
 #   통과시키면 미검토 push 가 샌다).
 # LC_ALL=C: 바이트 단위로 돈다. UTF-8 로케일의 awk 는 잘못된 바이트열에서 멈춘다.
@@ -444,7 +444,7 @@ _push_targets() {
         # 괄호, "git push" 글자가 해석을 흔들어 커밋 명령이 push 로 읽혔다(맨 바깥 본문은 _strip_heredocs 가 벗긴다).
         # 파이프라인(원소가 둘 이상), 백그라운드 &, 서브셸 ( ) 은 자식 셸에서 돌므로 그 안의 cd 는 밖으로
         # 새지 않는다. 원소가 { }, for, if 같은 복합 명령일 수 있어, 복합 명령 깊이마다 파이프라인 시작
-        # 디렉토리를 기억했다가 끝에서 되돌린다. 리다이렉션의 & 와 | 는 연산자가 아니다(2>&1, &>, >|).
+        # 디렉터리를 기억했다가 끝에서 되돌린다. 리다이렉션의 & 와 | 는 연산자가 아니다(2>&1, &>, >|).
         function process(s,    n, i, c, nx, q, dp, qs, ist, cur, stk, sp, depth, pst, pip, hm, hd, e, t) {
             if (++DEPTH > 8) { DEPTH--; return 0 }
             n = length(s); cur = ""; q = ""; dp = 0; sp = 0; depth = 0; pst[0] = DIR; pip[0] = 0; hm = ""
@@ -486,7 +486,7 @@ _push_targets() {
             return 1
         }
         # 단순 명령 하나를 해석한다. 앞에 이어진 복합 명령 키워드를 전부 훑어 깊이를 맞춘다
-        # (`then {`, `do {` 의 { 를 놓치면 짝인 } 가 바깥 if 의 깊이를 닫아 엉뚱한 디렉토리로 되돌렸다).
+        # (`then {`, `do {` 의 { 를 놓치면 짝인 } 가 바깥 if 의 깊이를 닫아 엉뚱한 디렉터리로 되돌렸다).
         function run(cmd, depth, pst, pip,    T, m, k) {
             if (cmd !~ /[^ \t\n]/) return depth
             m = split(cmd, T, /[ \t\n]+/)
@@ -700,7 +700,7 @@ _json_unescape() {
 #   정리형: 앞의 여는 괄호와 따옴표, 뒤의 구두점과 한글 조사를 뗀 값. ref 와 PR 번호 판정용
 #           ("origin/develop의", "#1891)").
 #   경로형: 앞의 여는 괄호와 따옴표만 떼고 ~/ 를 $HOME 으로 편 값. 뒤는 _path_hit 이 실재를 확인하며
-#           한 글자씩 뗀다(한꺼번에 떼면 한글 경로 이름까지 먹혀 부모 디렉토리로 넓어진다).
+#           한 글자씩 뗀다(한꺼번에 떼면 한글 경로 이름까지 먹혀 부모 디렉터리로 넓어진다).
 # LC_ALL=C: 조사는 바이트 단위로 떼야 한다. UTF-8 로케일의 awk 는 반쯤 뗀 글자에서 멈춘다.
 _arg_tokens() {
     printf '%s' "$1" | LC_ALL=C awk -v home="$HOME" '
@@ -832,7 +832,7 @@ _coverage_scope() {
             case "$clean" in PR|pr|Pr|MR|mr|Mr) saw_pr=1 ;; esac
             case "$clean" in *[0-9]*) [ -n "$HIT" ] || saw_num=1 ;; esac
 
-            # ref 도 경로보다 먼저 본다(같은 이름의 디렉토리로 브랜치 리뷰를 경로 리뷰로 바꾸지 못하게).
+            # ref 도 경로보다 먼저 본다(같은 이름의 디렉터리로 브랜치 리뷰를 경로 리뷰로 바꾸지 못하게).
             # 목록은 첫 필요 시점에 **한 번만** 뜨고, 현재 브랜치와 upstream 도 그 호출에서 함께 받는다.
             # HEAD 는 for-each-ref 에 없으므로 직접 넣는다.
             if [ -z "$refs" ]; then
@@ -903,7 +903,7 @@ _is_delta_commit() {
 
 # 산문에 붙은 것을 떼어 낸 실재하는 경로를 HIT 에 둔다(없으면 빈 값). 입력은 _arg_tokens 의 경로형이다
 # (앞 괄호를 떼고 ~/ 를 편 값). 뒤에서 구두점과 한글 조사를 **한 글자씩** 떼며 실재하는지 본다.
-# 바이트 부류로 한꺼번에 떼면 한글 경로 이름까지 먹혀 부모 디렉토리로 넓어진다("docs/회의록을" 이
+# 바이트 부류로 한꺼번에 떼면 한글 경로 이름까지 먹혀 부모 디렉터리로 넓어진다("docs/회의록을" 이
 # docs/ 가 됐다). 그래서 떼다가 / 로 끝나면 포기한다: 짚은 것보다 넓게 인정하지 않는다.
 # 명령치환 없이 전역으로 돌려준다(fork 없음).
 HIT=""
@@ -912,7 +912,7 @@ _path_hit() {
     HIT=""
     while [ -n "$t" ] && [ "$n" -le 16 ]; do
         if [ -e "$t" ]; then
-            # 떼어 낸 끝이 . 이나 .. 이면 짚은 적 없는 디렉토리다("..." 이 .. 이 되어 레포 루트를 인정했다).
+            # 떼어 낸 끝이 . 이나 .. 이면 짚은 적 없는 디렉터리다("..." 이 .. 이 되어 레포 루트를 인정했다).
             case "$n/$t" in 0/*) ;; */.|*/..) return 0 ;; esac
             HIT="$t"; [ "$HIT" = "/" ] || HIT="${HIT%/}"; return 0
         fi
@@ -955,7 +955,7 @@ _ref_is_base() {
 # 위험하므로 개수를 세고 분기한다. quotePath=false 는 비-ASCII 경로가 C-quote 되어
 # push 시점 경로와 영영 어긋나는 것을 막는다(그러면 그 파일은 절대 covered 로 안 잡힌다).
 _git_names() {
-    # 레포 루트에서 돈다. 하위 디렉토리에서 부르면 ls-files 가 **cwd 기준** 경로를 주고,
+    # 레포 루트에서 돈다. 하위 디렉터리에서 부르면 ls-files 가 **cwd 기준** 경로를 주고,
     # diff 는 루트 기준을 주어 두 목록이 섞인다. 섞이면 그 파일은 영영 _absent 로 기록된다.
     # top 도 sp 와 같이 호출자가 선언한다(미선언이면 현재 위치를 쓴다).
     # sp 는 호출자(_snapshot_covered)가 선언하는 pathspec 배열이다. 선언되지 않은 채로
@@ -1022,14 +1022,14 @@ _snapshot_covered() {
     fi
     # 짚은 경로가 있으면 git pathspec 으로 넘긴다. 손으로 "이 파일이 이 경로 아래인가"를
     # 짜면 후행 슬래시(lib/ -> lib//*)에서 아무것도 안 맞는 식으로 조용히 틀린다.
-    # git 은 정확한 경로 또는 그 디렉토리 하위만 매칭하며(li 가 lib/ 를 오염시키지 않는다),
+    # git 은 정확한 경로 또는 그 디렉터리 하위만 매칭하며(li 가 lib/ 를 오염시키지 않는다),
     # 없는 경로는 빈 결과로 조용히 끝난다.
     if [ "$COVERAGE_MODE" = "paths" ]; then
         sp=("${COVERAGE_PATHS[@]}")
         [ "${#sp[@]}" -eq 0 ] && return 0
     fi
     # git 이 주는 경로는 **레포 루트 기준**인데 [ -f ] 와 hash-object 는 cwd 기준이라,
-    # 하위 디렉토리에서 세션이 돌면 모든 파일이 _absent 로 기록되고 커버리지가 영원히
+    # 하위 디렉터리에서 세션이 돌면 모든 파일이 _absent 로 기록되고 커버리지가 영원히
     # 맞지 않는다(해소 불가능한 차단 루프). 루트를 앞에 붙여 맞춘다.
     local top="${ML_TOP:-$PWD}"
     # 판정과 같은 범위 정의를 쓴다. 기록 범위가 판정 범위보다 좁으면 그 차이는 영영 미검토다.
@@ -1563,7 +1563,7 @@ EOF
     exit 0
 }
 
-# 현재 디렉토리의 트리에 스킬 실행을 기록한다(원장 + 커버리지). 상태 경로와 범위
+# 현재 디렉터리의 트리에 스킬 실행을 기록한다(원장 + 커버리지). 상태 경로와 범위
 # (COVERAGE_MODE/COVERAGE_PATHS)는 호출자가 정해 둔다.
 _record_skill() {
     local skill="$1"
@@ -1784,7 +1784,7 @@ _bypassed() {
         local why; why="$(head -c 400 "$SKIP_REL" 2>/dev/null | tr '\n' ' ')"
         # 소비는 항상 여기서 한다. 뒤 게이트는 위 USED_REL 주석의 시간 창으로 이어받는다.
         rm -f "$SKIP_REL" 2>/dev/null || true
-        # 상태 디렉토리는 record 만 만든다. 리뷰를 한 번도 안 돌린 세션에서도 우회는 쓰인다.
+        # 상태 디렉터리는 record 만 만든다. 리뷰를 한 번도 안 돌린 세션에서도 우회는 쓰인다.
         mkdir -p "$(dirname "$USED_REL")" 2>/dev/null || true
         _ensure_regular_file "$USED_REL" 2>/dev/null || true
         date +%s > "$USED_REL" 2>/dev/null || true
@@ -1857,7 +1857,7 @@ _emit_block() {
     if [ -f "$rec" ]; then bash "$rec" record-block review "${REVIEW_BLOCK_KIND:-missing}" 2>/dev/null || true; fi
 }
 
-# rev 하나를 현재 디렉토리의 레포에서 판정한다. 0 통과(판정 불가면 감사를 남기고 통과), 1 차단.
+# rev 하나를 현재 디렉터리의 레포에서 판정한다. 0 통과(판정 불가면 감사를 남기고 통과), 1 차단.
 # PreToolUse 와 pre-push 가 같은 순서를 공유한다: 두 벌이면 fail-open 사유와 통과 문구가 갈라진다.
 _judge_rev() {
     _push_scope "$1" "${2:-}"
@@ -1907,7 +1907,7 @@ do_pretooluse() {
         # 레포 식별은 git 한 번: git-dir 은 상태 경로, toplevel 은 판정 위치이자 레포 키다.
         gd=""; top=""
         { read -r gd; read -r top; } < <(git -C "$dir" rev-parse --absolute-git-dir --show-toplevel 2>/dev/null)
-        # 비-git 디렉토리에서는 진짜 push 가 실패한다. 판정이 여기 닿았다면 파서가 디렉토리를 잘못 풀었다는
+        # 비-git 디렉터리에서는 진짜 push 가 실패한다. 판정이 여기 닿았다면 파서가 디렉터리를 잘못 풀었다는
         # 뜻이므로 조용히 넘기지 않고 감사한다.
         if [ -z "$top" ]; then unknown=1; continue; fi
         # 같은 명령에서 같은 레포, 같은 커밋은 한 번만 본다(PreToolUse 는 실행 전이라 둘이 같은 상태다).
@@ -1916,7 +1916,7 @@ do_pretooluse() {
         seen="${seen}${key}"$'\n'
         # 이 레포의 1회 우회를 이미 썼으면 그 레포의 나머지 push 도 그 우회에 든다.
         case "$bypassed" in *$'\n'"$top"$'\n'*) continue ;; esac
-        # 판정은 레포 루트에서 한다. 범위의 경로는 루트 기준이라, 하위 디렉토리(cd sub && git push)에서
+        # 판정은 레포 루트에서 한다. 범위의 경로는 루트 기준이라, 하위 디렉터리(cd sub && git push)에서
         # 판정하면 경로 제한이 한 건도 안 맞아 미검토 변경이 조용히 통과했다.
         ( cd "$top" 2>/dev/null || exit 0
           _ml_init_state "$gd" "$top"

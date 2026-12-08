@@ -9,7 +9,7 @@ load review_gate_helper
 
 # ── fail-open: 게이트가 작업을 인질로 잡지 않는다 ──────────────
 
-@test "gate: 비-git 디렉토리에서는 fail-open" {
+@test "gate: 비-git 디렉터리에서는 fail-open" {
     local nogit="$TEST_DIR/nogit"; mkdir -p "$nogit"
     run bash -c "printf '{\"tool_name\":\"Bash\",\"cwd\":\"$nogit\",\"tool_input\":{\"command\":\"git push\"}}' | bash '$GATE' pretooluse"
     [ "$status" -eq 0 ]
@@ -112,7 +112,7 @@ load review_gate_helper
     [ "$(sort -u "$cov" | wc -l | tr -d ' ')" -eq "$(wc -l < "$cov" | tr -d ' ')" ]
 }
 
-@test "record: 원장 디렉토리를 만들 때 .mangolove/.gitignore 를 심는다 (레포 오염 방지)" {
+@test "record: 원장 디렉터리를 만들 때 .mangolove/.gitignore 를 심는다 (레포 오염 방지)" {
     # 게이트를 켠 모든 레포에서 사용자가 손으로 .gitignore 를 고치게 만들지 않는다.
     # 단, .mangolove/ 를 통째로 무시하면 안 된다: .mangolove/hooks/ 는 버전관리 감사 대상이다.
     printf '%s' "$(_json_skill simplify)" | bash "$GATE" record

@@ -107,7 +107,7 @@ MD" "$PWD")"'
     [ "$status" -eq 2 ]
 }
 
-@test "하위 디렉토리에서 세션이 돌아도 커버리지가 맞는다" {
+@test "하위 디렉터리에서 세션이 돌아도 커버리지가 맞는다" {
     # git 이 주는 경로는 레포 루트 기준인데 [ -f ] 와 hash-object 는 cwd 기준이라,
     # 하위에서 돌면 전부 _absent 로 기록돼 해소 불가능한 차단 루프가 됐다.
     mkdir -p "$REPO_DIR/sub"
@@ -120,7 +120,7 @@ MD" "$PWD")"'
     [ "$status" -eq 0 ]
 }
 
-@test "record: 비-git 디렉토리에서도 조용히 통과한다 (항상 exit 0 계약)" {
+@test "record: 비-git 디렉터리에서도 조용히 통과한다 (항상 exit 0 계약)" {
     local nogit="$TEST_DIR/nogit2"; mkdir -p "$nogit"
     run bash -c "cd '$nogit' && printf '{\"tool_name\":\"Skill\",\"cwd\":\"$nogit\",\"tool_input\":{\"skill\":\"simplify\"}}' | bash '$GATE' record"
     [ "$status" -eq 0 ]
@@ -218,8 +218,8 @@ MD" "$PWD")"'
     [ ! -f "$REPO_DIR/.mangolove/.review-skip" ]
 }
 
-@test "보안: pre-push 자리가 디렉토리여도 우회는 1회로 끝난다" {
-    # 디렉토리는 기본 권한에 실행 비트가 있어 [ -x ] 가 참이 된다.
+@test "보안: pre-push 자리가 디렉터리여도 우회는 1회로 끝난다" {
+    # 디렉터리는 기본 권한에 실행 비트가 있어 [ -x ] 가 참이 된다.
     _commit_external_api
     mkdir -p "$REPO_DIR/.githooks/pre-push"
     git -C "$REPO_DIR" config core.hooksPath .githooks

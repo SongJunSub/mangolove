@@ -90,7 +90,7 @@ state_field() { cut -s -f"$1" "$PROJ/.mangolove/.dod-gate-attempts"; }
 
 @test "dod-gate: locates dod.sh via stdin cwd, not the process pwd" {
     printf '#!/usr/bin/env bash\nexit 0\n' > "$PROJ/.mangolove/dod.sh"
-    # 다른 디렉토리에서 실행하되 stdin cwd 는 PROJ → gate 가 PROJ 로 이동해 dod.sh 를 찾아 소비해야 한다.
+    # 다른 디렉터리에서 실행하되 stdin cwd 는 PROJ → gate 가 PROJ 로 이동해 dod.sh 를 찾아 소비해야 한다.
     run bash -c 'cd / && printf "%s" "$JSON" | "$GATE"'
     [ "$status" -eq 0 ]
     [ ! -f "$PROJ/.mangolove/dod.sh" ]
@@ -260,7 +260,7 @@ release_gate_as() {
     [ "$status" -eq 0 ]
 }
 
-# ── 홈 디렉토리 세션: ./.mangolove 가 MangoLove 설치본(그 자체로 git 저장소)이다 ──────
+# ── 홈 디렉터리 세션: ./.mangolove 가 MangoLove 설치본(그 자체로 git 저장소)이다 ──────
 # 실측 사고: 게이트가 설치본의 **추적 파일** .gitignore 에 무시 줄을 덧붙였다. 설치본이
 # "로컬 수정 있음"이 되어, .gitignore 를 바꾸는 업데이트의 git pull 이 거부됐고 자동 업데이트가
 # 실패하면 그대로 종료하는 탓에 mangolove 가 아예 뜨지 않았다(스크래치 미러로 재현).
@@ -306,14 +306,14 @@ _repo_root_project() {
     [ "$output" = "?? unrelated" ]
 }
 
-# 두 사본을 맞추다가 review-gate 의 기준 디렉토리를 cwd 상대로 바꿔 버린 적이 있다. 마커는
+# 두 사본을 맞추다가 review-gate 의 기준 디렉터리를 cwd 상대로 바꿔 버린 적이 있다. 마커는
 # 워크트리 루트의 .mangolove 에 쓰이는데 무시 규칙은 cwd 의 .mangolove 를 찾아 심기지 않았다.
-@test "seed: review-gate 는 하위 디렉토리에서 돌아도 워크트리 루트의 작업 폴더에 심는다" {
+@test "seed: review-gate 는 하위 디렉터리에서 돌아도 워크트리 루트의 작업 폴더에 심는다" {
     SBOX="$(mktemp -d)"
     git -C "$SBOX" init -q
     git -C "$SBOX" -c user.email=t@example.com -c user.name=t commit -q --allow-empty -m init
     mkdir -p "$SBOX/sub"
-    ( cd "$SBOX/sub" && bash "$REPO/lib/review-gate.sh" skip "하위 디렉토리에서 남기는 근거" >/dev/null 2>&1 ) || true
+    ( cd "$SBOX/sub" && bash "$REPO/lib/review-gate.sh" skip "하위 디렉터리에서 남기는 근거" >/dev/null 2>&1 ) || true
 
     [ -f "$SBOX/.mangolove/.review-skip" ]
     grep -qx '.review-skip' "$SBOX/.mangolove/.gitignore"

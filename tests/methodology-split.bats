@@ -44,7 +44,7 @@ setup() {
     local l content
     for l in $missing; do
         content="$(sed -n "${l}p" "$REPO/methodology/strict.md")"
-        [ "$content" = '## Large Track 워크플로우' ] || [ -z "$content" ]
+        [ "$content" = '## Large Track 워크플로' ] || [ -z "$content" ]
     done
 }
 
@@ -96,7 +96,7 @@ _mirror() {
 
 @test "gen: 드롭 구간(Large Track 헤더~1단계)에 내용이 끼면 실패한다" {
     local m; m="$(_mirror)"
-    awk '{print} /^## Large Track 워크플로우$/{print "삽입된 설명."}' \
+    awk '{print} /^## Large Track 워크플로$/{print "삽입된 설명."}' \
         "$m/methodology/strict.md" > "$m/s.md" && mv "$m/s.md" "$m/methodology/strict.md"
     run bash "$m/lib/gen-methodology.sh" "$m/out"
     [ "$status" -ne 0 ]
@@ -105,7 +105,7 @@ _mirror() {
 
 @test "gen: 경계 헤딩이 중복되면 실패한다 (범위가 모호해진다)" {
     local m; m="$(_mirror)"
-    printf '\n## CI/CD 워크플로우 작업 규칙\n' >> "$m/methodology/strict.md"
+    printf '\n## CI/CD 워크플로 작업 규칙\n' >> "$m/methodology/strict.md"
     run bash "$m/lib/gen-methodology.sh" "$m/out"
     [ "$status" -ne 0 ]
     rm -rf "$m"
@@ -119,7 +119,7 @@ _mirror() {
     grep -qE '\| 합산 점수 \| 규모 \| 트랙 \|' "$REPO/methodology/core.md"
     grep -q '## 사용자 승인 원칙' "$REPO/methodology/core.md"
     # 온디맨드 스킬 라우팅 표
-    grep -q '트랙 워크플로우 상세: 온디맨드 스킬' "$REPO/methodology/core.md"
+    grep -q '트랙 워크플로 상세: 온디맨드 스킬' "$REPO/methodology/core.md"
 }
 
 @test "split: heavy procedures moved OUT of core into skills" {

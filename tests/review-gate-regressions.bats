@@ -42,7 +42,7 @@ load review_gate_helper
     [ "$status" -eq 2 ]
 }
 
-@test "범위: 한글 경로에 붙은 조사를 떼도 부모 디렉토리로 넓히지 않는다" {
+@test "범위: 한글 경로에 붙은 조사를 떼도 부모 디렉터리로 넓히지 않는다" {
     mkdir -p "$REPO_DIR/docs/회의록"
     printf 'const a = await axios.get("https://api.example.com/a")\n' > "$REPO_DIR/docs/회의록/a.js"
     printf 'const o = await axios.get("https://api.example.com/o")\n' > "$REPO_DIR/docs/other.js"
@@ -64,7 +64,7 @@ load review_gate_helper
 
 # ── code-review 가 재현한 결함 ─────────────────────────────────────
 
-@test "해석: 서브셸, 파이프 안의 cd 는 뒤따르는 push 의 디렉토리를 바꾸지 않는다" {
+@test "해석: 서브셸, 파이프 안의 cd 는 뒤따르는 push 의 디렉터리를 바꾸지 않는다" {
     _commit_external_api
     _gate "(cd $TEST_DIR && ls); git push"
     [ "$status" -eq 2 ]
@@ -109,7 +109,7 @@ load review_gate_helper
     [ "$status" -eq 0 ]
 }
 
-@test "범위: 한글로만 된 디렉토리 이름을 짚으면 그 디렉토리만 커버한다" {
+@test "범위: 한글로만 된 디렉터리 이름을 짚으면 그 디렉터리만 커버한다" {
     mkdir -p "$REPO_DIR/회의록"
     printf 'const a = await axios.get("https://api.example.com/a")\n' > "$REPO_DIR/회의록/a.js"
     printf 'const o = await axios.get("https://api.example.com/o")\n' > "$REPO_DIR/other.js"
@@ -132,7 +132,7 @@ load review_gate_helper
 
 # ── simplify 재리뷰가 재현한 결함 ─────────────────────────────────
 
-@test "대상 레포: 하위 디렉토리로 cd 해서 올려도 레포 루트 기준으로 판정한다" {
+@test "대상 레포: 하위 디렉터리로 cd 해서 올려도 레포 루트 기준으로 판정한다" {
     mkdir -p "$REPO_DIR/sub"
     echo keep > "$REPO_DIR/sub/keep.txt"
     printf 'const a = await axios.get("https://api.example.com/a")\n' > "$REPO_DIR/a.js"
@@ -147,7 +147,7 @@ load review_gate_helper
     [ "$status" -eq 2 ]
 }
 
-@test "해석: 파이프라인으로 묶인 복합 명령 안의 cd 는 뒤따르는 push 의 디렉토리를 바꾸지 않는다" {
+@test "해석: 파이프라인으로 묶인 복합 명령 안의 cd 는 뒤따르는 push 의 디렉터리를 바꾸지 않는다" {
     _commit_external_api
     _gate "{ cd $TEST_DIR && ls; } 2>&1 | tail -3; git push origin main"
     [ "$status" -eq 2 ]
@@ -209,7 +209,7 @@ load review_gate_helper
     [ "$status" -eq 2 ]
 }
 
-@test "우회: 하위 디렉토리에서 남긴 1회 우회도 레포 루트에서 판정하는 게이트가 찾는다" {
+@test "우회: 하위 디렉터리에서 남긴 1회 우회도 레포 루트에서 판정하는 게이트가 찾는다" {
     mkdir -p "$REPO_DIR/sub"
     _commit_external_api
     run bash -c "cd '$REPO_DIR/sub' && bash '$GATE' skip '근거: 테스트'"

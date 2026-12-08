@@ -42,12 +42,12 @@ line_of() {
 
 # wc 는 macOS 에서 앞에 공백을 붙인다. 문자열로 끼워 넣으므로 반드시 제거한다.
 TOTAL="$(wc -l < "$SRC" | tr -d "[:space:]")"
-L_LARGE="$(line_of '## Large Track 워크플로우')"
+L_LARGE="$(line_of '## Large Track 워크플로')"
 L_STEP1="$(line_of '### 1단계: 분석 (항상 먼저)')"
 L_STEP6="$(line_of '### 6단계: 구현')"
 L_SMART="$(line_of '## 스마트 리뷰 라우팅')"
 L_SUB="$(line_of '## 서브에이전트 병렬 작업 규칙')"
-L_CICD="$(line_of '## CI/CD 워크플로우 작업 규칙')"
+L_CICD="$(line_of '## CI/CD 워크플로 작업 규칙')"
 L_GATE="$(line_of '## 신뢰성 게이트: 프롬프트의 "강제 표현"은 신호다')"
 
 # 순서가 뒤바뀌면 범위가 조용히 역전되어 빈 추출이 된다.
@@ -58,7 +58,7 @@ for _n in "$L_LARGE" "$L_STEP1" "$L_STEP6" "$L_SMART" "$L_SUB" "$L_CICD" "$L_GAT
 done
 [ "$L_GATE" -le "$TOTAL" ] || { echo "gen-methodology: 마지막 섹션이 파일 끝을 넘는다" >&2; exit 1; }
 
-# 'Large Track 워크플로우' 헤더와 뒤따르는 빈 줄, 딱 2줄만 드롭된다는 불변식.
+# 'Large Track 워크플로' 헤더와 뒤따르는 빈 줄, 딱 2줄만 드롭된다는 불변식.
 # (core.md 는 이 자리를 '온디맨드 스킬' 포인터로 대체한다.)
 [ "$L_STEP1" -eq $((L_LARGE + 2)) ] || { echo "gen-methodology: Large Track 헤더와 1단계 사이에 새 내용이 생겼다(드롭 범위 재검토 필요)" >&2; exit 1; }
 [ -z "$(sed -n "$((L_LARGE + 1))p" "$SRC")" ] || { echo "gen-methodology: Large Track 헤더 다음 줄이 빈 줄이 아니다" >&2; exit 1; }
@@ -96,7 +96,7 @@ mkdir -p "$OUT/methodology" \
   sed -n "${R_CORE_HEAD}p" "$SRC"
   cat <<'PTR'
 
-## 트랙 워크플로우 상세: 온디맨드 스킬
+## 트랙 워크플로 상세: 온디맨드 스킬
 
 Trivial/Small 트랙은 위의 트랙 표만으로 충분하다 (구현 → 빌드/린트 [→ 셀프 리뷰 → 테스트] → 보고).
 
@@ -129,7 +129,7 @@ description: "MangoLove Medium/Large 트랙에서 Spec 을 작성, 검토할 때
 
 # MangoLove: Spec 작성 & 사전 리뷰 (mangolove-spec)
 
-이 스킬은 strict 방법론 Large 워크플로우의 **분석 → Spec → Spec 적대적 리뷰 → Product/Engineering 리뷰 → 최종 승인** 단계 상세다.
+이 스킬은 strict 방법론 Large 워크플로의 **분석 → Spec → Spec 적대적 리뷰 → Product/Engineering 리뷰 → 최종 승인** 단계 상세다.
 트랙 판정, 승인 원칙, 안전 절차(dry-run, 메모리, 경계면)는 **코어(core.md)** 에 있으며 그것이 authoritative 다.
 Spec 은 세션 대화(메모리)에만 유지하고 레포에 파일로 남기지 않는다.
 
@@ -147,7 +147,7 @@ description: "MangoLove Large 트랙 구현~완료 단계에서 사용한다. �
 
 # MangoLove: 구현 & 코드 리뷰 (mangolove-large-review)
 
-이 스킬은 strict 방법론 Large 워크플로우의 **구현 → 셀프 리뷰 → 3인 독립 코드 리뷰(find→verify) → Dashboard → 완료 보고** 단계 상세다.
+이 스킬은 strict 방법론 Large 워크플로의 **구현 → 셀프 리뷰 → 3인 독립 코드 리뷰(find→verify) → Dashboard → 완료 보고** 단계 상세다.
 앞 단계(분석, Spec, 사전 리뷰, 최종 승인)는 `mangolove-spec` 스킬과 코어에 있다.
 트랙 판정, 승인 원칙, 안전 절차는 **코어(core.md)** 가 단일 기준이다.
 
@@ -171,17 +171,17 @@ FM
   sed -n "${R_SUB}p" "$SRC"
 } > "$OUT/cc-plugin/skills/mangolove-subagent-worktree/SKILL.md"
 
-# ── mangolove-cicd = CI/CD 워크플로우 작업 규칙
+# ── mangolove-cicd = CI/CD 워크플로 작업 규칙
 {
   cat <<'FM'
 ---
 name: mangolove-cicd
-description: "MangoLove에서 CI/CD 워크플로우, GitHub Actions, 빌드 설정을 변경할 때 사용한다. 외부 Action/CLI 실존 검증, 버전 업그레이드 시 사용처 전수 감사, 설정 대체 시 old/new diff 대조, CI/CD 최소권한, 시크릿, 보안 규칙을 제공한다."
+description: "MangoLove에서 CI/CD 워크플로, GitHub Actions, 빌드 설정을 변경할 때 사용한다. 외부 Action/CLI 실존 검증, 버전 업그레이드 시 사용처 전수 감사, 설정 대체 시 old/new diff 대조, CI/CD 최소권한, 시크릿, 보안 규칙을 제공한다."
 ---
 
 # MangoLove: CI/CD 작업 규칙 (mangolove-cicd)
 
-이 스킬은 strict 방법론의 **CI/CD 워크플로우 작업 규칙** 상세다. 트랙 판정, 승인, 안전 절차는 코어(core.md)가 단일 기준이다.
+이 스킬은 strict 방법론의 **CI/CD 워크플로 작업 규칙** 상세다. 트랙 판정, 승인, 안전 절차는 코어(core.md)가 단일 기준이다.
 
 FM
   sed -n "${R_CICD}p" "$SRC"

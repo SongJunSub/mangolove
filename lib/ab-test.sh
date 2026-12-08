@@ -97,7 +97,7 @@ report() {
 }
 
 # ── ② live arm: claude plugin eval ──
-# 플러그인 디렉토리는 MangoLove 가 싣고 다니는 cc-plugin 으로 고정이다(임의 플러그인을 받지 않는다).
+# 플러그인 디렉터리는 MangoLove 가 싣고 다니는 cc-plugin 으로 고정이다(임의 플러그인을 받지 않는다).
 # 그래서 --trust-plugin 을 넘긴다: 비대화 실행에서는 신뢰 확인 프롬프트에 답할 수 없다.
 # --no-publish: 리포트는 기본이 claude.ai 게시다. 요청 없이 외부로 내보내지 않는다.
 # 비용: 케이스 x 반복(기본 3) x arm 2개의 실세션에 judge 호출이 더해진다. 상한을 넘으면

@@ -310,7 +310,7 @@ assert any('dod-gate.sh' in c for c in cmds(off)), cmds(off)
     [[ "$output" == *"Plugins"* ]]
 }
 
-@test "defaults: 메서드러지 split + DoD 게이트 + 리뷰 게이트 + 리뷰 답변 게이트가 기본 on이다" {
+@test "defaults: 방법론 split + DoD 게이트 + 리뷰 게이트 + 리뷰 답변 게이트가 기본 on이다" {
     # 이 세 기본값은 명시적 결정의 결과다(각각 컨텍스트 예산, 완료 검증, 리뷰 강제).
     # 우연히 되돌려지면 MangoLove 가 조용히 예전 동작으로 후퇴하므로 기본값 자체를 고정한다.
     local b="$MANGOLOVE_DIR/bin/mangolove"
@@ -320,7 +320,7 @@ assert any('dod-gate.sh' in c for c in cmds(off)), cmds(off)
     grep -qE '^MANGOLOVE_REVIEW_REPLY_GATE=on$' "$b"
 }
 
-@test "doctor: split 기본에서 메서드러지 모드를 split 으로 보고한다" {
+@test "doctor: split 기본에서 방법론 모드를 split 으로 보고한다" {
     cd "$TEST_DIR"
     run bash "$MANGOLOVE_DIR/bin/mangolove" doctor
     [[ "$output" == *"Methodology mode: split"* ]]
@@ -733,7 +733,7 @@ _fake_install_repo() {
     grep -qx 'dod.sh' "$inst/.gitignore"
 }
 
-# origin 을 가진 가짜 설치본을 만든다. $1=작업 디렉토리. ORIGIN, INST 를 남긴다.
+# origin 을 가진 가짜 설치본을 만든다. $1=작업 디렉터리. ORIGIN, INST 를 남긴다.
 _install_with_origin() {
     local seed="$1/seed"
     ORIGIN="$1/origin.git"; INST="$1/inst"
@@ -749,7 +749,7 @@ _install_with_origin() {
     git -C "$seed" remote add origin "$ORIGIN"
 }
 
-# origin 에 커밋 하나를 더한다. $1=작업 디렉토리 $2=sed 식(.gitignore 에 적용)
+# origin 에 커밋 하나를 더한다. $1=작업 디렉터리 $2=sed 식(.gitignore 에 적용)
 _origin_changes_gitignore() {
     sed -i.bak "$2" "$1/seed/.gitignore" && rm -f "$1/seed/.gitignore.bak"
     git -C "$1/seed" -c user.email=t@example.com -c user.name=t commit -q -am "chore: gitignore"

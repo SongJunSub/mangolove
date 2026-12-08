@@ -5,7 +5,7 @@ description: "MangoLove Medium/Large 트랙에서 Spec 을 작성, 검토할 때
 
 # MangoLove: Spec 작성 & 사전 리뷰 (mangolove-spec)
 
-이 스킬은 strict 방법론 Large 워크플로우의 **분석 → Spec → Spec 적대적 리뷰 → Product/Engineering 리뷰 → 최종 승인** 단계 상세다.
+이 스킬은 strict 방법론 Large 워크플로의 **분석 → Spec → Spec 적대적 리뷰 → Product/Engineering 리뷰 → 최종 승인** 단계 상세다.
 트랙 판정, 승인 원칙, 안전 절차(dry-run, 메모리, 경계면)는 **코어(core.md)** 에 있으며 그것이 authoritative 다.
 Spec 은 세션 대화(메모리)에만 유지하고 레포에 파일로 남기지 않는다.
 
@@ -87,7 +87,7 @@ Spec 은 세션 대화(메모리)에만 유지하고 레포에 파일로 남기�
 📝 Spec: [변경 대상]
 
 ## 변경 대상
-- 파일: [워크플로우/설정 파일 경로]
+- 파일: [워크플로/설정 파일 경로]
 - 변경 내용: [구체적 변경 사항]
 
 ## 환경별 영향

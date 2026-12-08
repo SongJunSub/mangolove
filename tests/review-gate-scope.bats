@@ -138,7 +138,7 @@ load review_gate_helper
     [ "$status" -eq 2 ]
 }
 
-@test "대상 레포: 명령치환으로 준 디렉토리는 바뀌지 않은 것으로 보고 세션 레포에서 판정한다" {
+@test "대상 레포: 명령치환으로 준 디렉터리는 바뀌지 않은 것으로 보고 세션 레포에서 판정한다" {
     # 판정 불가로 통과시키면 `git -C "$(git rev-parse --show-toplevel)" push` 같은 흔한 형태의 미검토 push 가 샌다.
     _commit_external_api
     _gate 'git -C "$(git rev-parse --show-toplevel)" push'

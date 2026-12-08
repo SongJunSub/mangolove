@@ -11,12 +11,12 @@ setup() {
 
 @test "docs: README has no stale fixed-phase workflow claims (methodology is 4-track)" {
     # 방법론은 이미 Change Impact Score 기반 4트랙으로 이동했다.
-    # "5-phase"/"4-phase"/"5단계 품질 워크플로우"는 옛 모델의 드리프트 잔재다.
+    # "5-phase"/"4-phase"/"5단계 품질 워크플로"는 옛 모델의 드리프트 잔재다.
     run grep -qi "5-phase" "$REPO/README.md"
     [ "$status" -eq 1 ]
     run grep -qi "4-phase" "$REPO/README.md"
     [ "$status" -eq 1 ]
-    run grep -q "5단계 품질 워크플로우" "$REPO/README.md"
+    run grep -q "5단계 품질 워크플로" "$REPO/README.md"
     [ "$status" -eq 1 ]
     # 3인 리뷰는 Large 트랙 전용: '자동으로 ... 3인 병렬 리뷰' 무조건 흐름 표현은 드리프트다.
     run grep -qE 'automatically follows.*3-agent parallel review' "$REPO/README.md"
@@ -47,7 +47,7 @@ setup() {
 }
 
 @test "methodology: strict.md defines all four tracks (single source of truth)" {
-    # 단어 출현이 아니라 트랙 정의 블록(워크플로우 헤더)과 점수 매핑 표의 존재를 강제한다.
+    # 단어 출현이 아니라 트랙 정의 블록(워크플로 헤더)과 점수 매핑 표의 존재를 강제한다.
     for track in Trivial Small Medium Large; do
         grep -qE "^#+ +${track} Track" "$REPO/methodology/strict.md"
     done

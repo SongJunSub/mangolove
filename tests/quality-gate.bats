@@ -16,7 +16,7 @@ teardown() {
 
 # ── 동작 (controlled gate.conf) ──
 
-# $1=dir suffix, $2..=gate.conf 라인 -> 게이트 디렉토리 경로를 echo
+# $1=dir suffix, $2..=gate.conf 라인 -> 게이트 디렉터리 경로를 echo
 _gate_with_conf() {
     local gdir="$TEST_DIR/$1/.mangolove/hooks"
     mkdir -p "$gdir"
@@ -79,7 +79,7 @@ _gate_with_conf() {
 
 # ── 시크릿 스캔 ──
 
-# git 레포에 게이트를 설치하고 (시크릿 스캔만 켠) gate.conf 를 둔 디렉토리를 echo
+# git 레포에 게이트를 설치하고 (시크릿 스캔만 켠) gate.conf 를 둔 디렉터리를 echo
 _secret_repo() {
     local repo="$TEST_DIR/$1"
     mkdir -p "$repo/.mangolove/hooks"

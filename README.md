@@ -53,7 +53,7 @@ MangoLove는 Claude Code를 감쌉니다. 4-track 방법론을 시스템 프롬�
 | **Trivial** | 오타, 설정값, 로그 레벨 | 구현 → 빌드/린트 → 보고 |
 | **Small** | 필드 추가, 검증 보강, 버그 수정 | 분석 → 구현 → 셀프 리뷰 → 빌드/린트/테스트 → 보고 |
 | **Medium** | 새 비즈니스 로직, API 수정, 서비스 연동 | + Spec → 승인 → `/simplify` + `/code-review` |
-| **Large** | 신규 API, DB 스키마, 인증 변경, 대규모 리팩토링 | + 적대적 Spec 리뷰 → Product/Engineering 리뷰 → `/code-review` + 반례 리뷰 (DB/인증/외부 API 신호가 있으면 `/security-review`) |
+| **Large** | 신규 API, DB 스키마, 인증 변경, 대규모 리팩토링 | + 적대적 Spec 리뷰 → Product/Engineering 리뷰 → `/security-review` → `/code-review` + 반례 리뷰 |
 
 트랙별 **필수 리뷰**는 [`methodology/strict.md`](methodology/strict.md)의 「트랙별 필수 리뷰」 표가 단일 출처이고, [`lib/review-gate.sh`](lib/review-gate.sh)가 같은 표를 push 경계에서 코드로 강제합니다(아래 안전 게이트). 커밋은 막지 않습니다: 리뷰가 의미를 갖는 단위는 작업이 머신을 떠나는 시점입니다. 트랙 판정도 모델의 암산이 아니라 `mangolove impact`가 계산한 `track_floor`를 씁니다. 산술은 코드가, 의미론은 모델이 맡습니다.
 

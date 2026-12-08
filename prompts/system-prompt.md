@@ -155,7 +155,7 @@ Stop 훅이 매 턴 종료 시 `./.mangolove/dod.sh` 를 실행해 DoD 통과를
 | 분석 | `EnterPlanMode` 도구 (계획 모드) | Medium, Large |
 | 셀프 리뷰 | `Skill("simplify")` | Medium, Large |
 | 코드 리뷰 | `Skill("code-review")` | Medium, Large |
-| 보안 리뷰 | `Skill("security-review")` | DB/인증/외부 API 변경이 있는 모든 트랙 |
+| 보안 리뷰 | `Skill("security-review")` | Large, 그리고 DB/인증/외부 API 변경이 있는 모든 트랙 |
 
 ### 호출 규칙
 - **실존하는 이름만 쓴다.** 스킬은 `simplify`, `code-review`, `security-review` 다. `/plan` 과 `/review` 라는 스킬은 **없다**: 계획은 `EnterPlanMode` 도구이고, 코드 리뷰의 실제 이름은 `code-review` 다. 없는 이름을 호출하려다 실패한 뒤 "돌리지 않았습니다"로 보고하는 것이 이 표가 틀렸을 때의 전형적인 결말이다.

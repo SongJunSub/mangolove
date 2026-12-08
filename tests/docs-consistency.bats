@@ -97,7 +97,7 @@ setup() {
     # 모델은 둘 중 아무거나 인용하고("Medium 인데 3인 리뷰 대상") 그 다음 생략한다.
     grep -q '### 트랙별 필수 리뷰 (단일 출처)' "$REPO/methodology/strict.md"
     grep -qE '^\| Medium \| `simplify`, `code-review` \|$' "$REPO/methodology/strict.md"
-    grep -qE '^\| Large \| `simplify`, `code-review` \|$' "$REPO/methodology/strict.md"
+    grep -qE '^\| Large \| `simplify`, `code-review`, `security-review` \|$' "$REPO/methodology/strict.md"
 }
 
 @test "methodology: 실존하지 않는 스킬(/plan, /review)을 필수로 지정하지 않는다" {

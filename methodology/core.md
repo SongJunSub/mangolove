@@ -154,7 +154,7 @@ mangolove impact            # 워킹트리의 결정적 트랙(track_floor)
 |------|----------|
 | Trivial / Small | 없음 (셀프 리뷰는 산문 규율로 충분) |
 | Medium | `simplify`, `code-review` |
-| Large | `simplify`, `code-review` |
+| Large | `simplify`, `code-review`, `security-review` |
 | DB/인증/외부 API 신호가 있으면 | 트랙과 무관하게 `security-review` 추가 |
 
 - 스킬 이름은 **실존하는 것만** 쓴다: `simplify`, `code-review`, `security-review`. `/plan` 과 `/review` 라는 스킬은 없다. 계획은 `EnterPlanMode` 도구, 코드 리뷰는 `code-review` 다.

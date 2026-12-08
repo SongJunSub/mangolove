@@ -70,7 +70,7 @@ eval_impact() {
         case "$got" in Trivial|Small|Medium|Large) ;; *) got="<측정실패>" ;; esac
         if [ "$gap" = "1" ]; then
             if [ "$got" = "$expect" ]; then IMP_GAP_MATCH=$((IMP_GAP_MATCH + 1))
-            else IMP_MISS="$IMP_MISS\n    [known-gap] $rel: 기대 $expect, 실제 $got (커버 밖 스택)"; fi
+            else IMP_MISS="$IMP_MISS\n    [known-gap] $rel: 기대 $expect, 실제 $got (커버 밖 패턴)"; fi
         else
             if [ "$got" = "$expect" ]; then IMP_MATCH=$((IMP_MATCH + 1))
             else IMP_MISS="$IMP_MISS\n    [MISS] $rel: 기대 $expect, 실제 $got"; fi

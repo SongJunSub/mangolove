@@ -669,24 +669,46 @@ _repo_with_base() {
     [ -z "$(echo "$output" | tr -d '[:space:]')" ]
 }
 
-@test "impact: 역할, 권한을 요구하는 함수는 이름 규칙으로 auth 를 잡는다" {
-    # 규칙과 근거는 lib/impact-score.sh 의 _AUTH_FN_RE 주석에 있다.
+@test "impact: 역할, 권한을 요구하는 함수는 이름 규칙으로 auth를 잡는다" {
+    # 규칙과 근거는 lib/impact-score.sh의 _AUTH_FN_RE 주석에 있다. 한 줄씩 따로 커밋해
+    # 대안마다 실제로 잡히는지 본다(한 커밋에 섞으면 하나만 맞아도 통과한다).
     local r; r=$(_repo "imp-authfn")
     mkdir -p "$r/src"
-    printf 'fn require_role(u: User) -> bool { u.is_admin() }\n' > "$r/src/access.rs"
-    printf "const ok = Permission.hasPermission('reservation', 'csv');\n" > "$r/src/view.tsx"
-    local sha; sha=$(_mkcommit "$r" authfn)
-    cd "$r"
-    run bash "$(IMPACT)" score "$sha"
-    [[ "$output" == *'"auth":true'* ]]
-    [[ "$output" == *'"track_floor":"Large"'* ]]
+    local line n=0 sha
+    while IFS= read -r line; do
+        n=$((n + 1))
+        printf '%s\n' "$line" > "$r/src/f$n.ts"
+        sha=$(_mkcommit "$r" "authfn$n")
+        cd "$r"
+        run bash "$(IMPACT)" score "$sha"
+        [[ "$output" == *'"auth":true'* ]] || { echo "놓침: $line"; return 1; }
+        [[ "$output" == *'"track_floor":"Large"'* ]]
+    done <<'EOF'
+fn require_role(u: User) -> bool { u.is_admin() }
+const ok = Permission.hasPermission('reservation', 'csv');
+    public void requireAdmin() {
+<Route path="*" element={<RequireAuth><NotFound /></RequireAuth>} />
+@login_required
+if (!hasRole("ADMIN")) throw new Forbidden();
+EOF
 }
 
-@test "impact: 화면 분기용 isAdmin 과 테스트 함수 이름은 auth 로 잡지 않는다" {
-    # _AUTH_FN_RE 가 일부러 빼는 경우들이다(근거는 그 주석).
+@test "impact: 화면 분기용 isAdmin, 상수, 더 긴 이름, 테스트 함수 이름은 auth로 잡지 않는다" {
+    # _AUTH_FN_RE가 일부러 빼는 경우들이다(근거는 그 주석).
     local r; r=$(_repo "imp-authfn-fp")
     mkdir -p "$r/src"
-    printf "const cols = isAdmin ? 12 : 11;\nfunc TestREST_Tier_RequireAuth(t *testing.T) {}\nconst requireRoleName = 'x';\n" > "$r/src/list.tsx"
+    cat > "$r/src/list.tsx" <<'EOF'
+const cols = isAdmin ? 12 : 11;
+func TestREST_Tier_RequireAuth(t *testing.T) {}
+const requireRoleName = 'x';
+if (err.code === 'LOGIN_REQUIRED') {}
+throw new ApiError(PERMISSION_REQUIRED)
+const REQUIRE_ROLE_NAME = 'x'
+require_role_name = 1
+login_required_message: '로그인'
+requires_authentication = True
+  "login_required": "로그인이 필요합니다",
+EOF
     local sha; sha=$(_mkcommit "$r" authfp)
     cd "$r"
     run bash "$(IMPACT)" score "$sha"

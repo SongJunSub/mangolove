@@ -363,6 +363,28 @@ assert any('dod-gate.sh' in c for c in cmds(off)), cmds(off)
     [ "$status" -ne 0 ]
 }
 
+@test "session: 전달 방식 설정이 split, monolith가 아니면 시작할 때 경고하고 monolith로 싣는다" {
+    # 오타(Split)나 빈 값은 세션이 조용히 strict.md 전체를 싣는다. doctor를 돌려야만 알 수
+    # 있으면 늦으므로 시작할 때 원래 설정값과 함께 알린다.
+    _fake_claude_recording
+    _fake_cc_plugin
+    mkdir -p "$TEST_DIR/plain" && cd "$TEST_DIR/plain"
+    local v
+    for v in Split ''; do
+        printf 'MANGOLOVE_METHODOLOGY_MODE=%s\n' "$v" >> "$MANGOLOVE_DIR/config.sh"
+        run env HOME="$TEST_DIR" PATH="$TEST_DIR/fakebin:$PATH" bash "$MANGOLOVE_DIR/bin/mangolove" "hi" </dev/null
+        [ "$status" -eq 0 ]
+        [[ "$output" == *"methodology='$v'"* ]] || { echo "경고 없음: '$v'"; return 1; }
+        run grep -qx -- '--plugin-dir' "$TEST_DIR/switch-calls"
+        [ "$status" -ne 0 ]
+    done
+    # 명시한 monolith는 경고하지 않는다
+    printf 'MANGOLOVE_METHODOLOGY_MODE=monolith\n' >> "$MANGOLOVE_DIR/config.sh"
+    run env HOME="$TEST_DIR" PATH="$TEST_DIR/fakebin:$PATH" bash "$MANGOLOVE_DIR/bin/mangolove" "hi" </dev/null
+    [ "$status" -eq 0 ]
+    [[ "$output" != *"methodology="* ]]
+}
+
 @test "flags: off 뿐 아니라 false/0/no 도 끄기로 해석한다" {
     # config.sh 에 MANGOLOVE_SESSION_GATES=true 같은 불리언 스타일이 섞여 있어,
     # off 만 인정하면 false 라고 적은 사용자가 꺼졌다고 믿는데 켜져 있게 된다.

@@ -1279,7 +1279,10 @@ main() {
         USE_CC_PLUGIN=1
     else
         if [ "$MANGOLOVE_METHODOLOGY_MODE" = "split" ]; then
-            echo -e "\033[38;5;220m△ methodology=split 요청됐지만 core.md/cc-plugin 이 없어 monolith 로 폴백합니다.\033[0m" >&2
+            echo -e "\033[38;5;220m△ methodology=split 요청됐지만 core.md/cc-plugin이 없어 monolith로 폴백합니다.\033[0m" >&2
+        elif [ "$MANGOLOVE_METHODOLOGY_MODE" != "monolith" ]; then
+            # 빈 값과 오타(Split 등)도 monolith로 싣는다. 조용히 넘어가면 doctor를 돌려야만 안다.
+            echo -e "\033[38;5;220m△ methodology='${MANGOLOVE_METHODOLOGY_MODE}'는 split이나 monolith가 아니라 monolith로 싣습니다. config.sh의 MANGOLOVE_METHODOLOGY_MODE를 확인하세요.\033[0m" >&2
         fi
         [ -f "$STRICT_METHODOLOGY_FILE" ] && methodology=$(cat "$STRICT_METHODOLOGY_FILE")
     fi

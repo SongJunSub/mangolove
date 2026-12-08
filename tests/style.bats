@@ -24,28 +24,35 @@ setup() {
     OLD_TERMS='워크플로우|디렉토리|메서드러지'
 }
 
+# 추적 파일을 git grep 으로 훑고 찾은 줄을 HITS 에 둔다. git grep 은 찾지 못하면 1 로
+# 끝난다. 그 밖의 종료(작업 트리가 아님, 경로 지정 오류)까지 "없음"으로 삼키면 검사가
+# 조용히 꺼진 채 통과하므로 실패로 낸다.
+_grep_tracked() {
+    local rc=0
+    HITS="$(git -C "$REPO" grep "$@")" || rc=$?
+    [ "$rc" -le 1 ] || { echo "git grep 실패 (종료 $rc): $*"; return 1; }
+}
+
 @test "style: em dash 가 추적 파일 어디에도 없다" {
-    local hits
-    hits="$(git -C "$REPO" grep -n -- "$EM_DASH" || true)"
-    [ -z "$hits" ] || {
+    _grep_tracked -n -- "$EM_DASH"
+    [ -z "$HITS" ] || {
         echo "em dash 는 금지된 문장부호다. 문맥에 맞게 바꿔라."
         echo "  제목이나 라벨과 설명을 잇는 자리 -> ':'"
         echo "  산문 삽입구 -> 앞이 문장으로 끝나면 '.', 아니면 ','"
         echo "  범위 표기 -> '~'   목록 구분 -> '-'"
-        echo "$hits"
+        echo "$HITS"
         false
     }
 }
 
 @test "style: 가운뎃점이 추적 파일 어디에도 없다" {
     # 상태줄과 배너의 구분자까지 2026-12-04 에 바꿔 예외가 없다.
-    local hits
-    hits="$(git -C "$REPO" grep -n -- "$MIDDOT" || true)"
-    [ -z "$hits" ] || {
+    _grep_tracked -n -- "$MIDDOT"
+    [ -z "$HITS" ] || {
         echo "가운뎃점은 금지된 문장부호다. 문맥에 맞게 바꿔라."
         echo "  대등한 나열 -> ','   한 덩어리 개념 -> '과'/'와'/'나'   택일이나 구분 -> '/'"
         echo "  이름표와 값 -> ':'   화면 칸 구분 -> '|'"
-        echo "$hits"
+        echo "$HITS"
         false
     }
 }
@@ -53,14 +60,11 @@ setup() {
 @test "style: 용어집이 정한 표기만 쓴다 (워크플로, 디렉터리, 방법론)" {
     # 2026-12-08 에 같은 말이 두 가지로 적힌 것(110건 넘게)을 한 번에 바로잡았다.
     # 프롬프트 규칙으로만 두면 em dash 처럼 다시 자라므로 여기서 막는다.
-    local hits rc=0
-    hits="$(git -C "$REPO" grep -n -E -- "$OLD_TERMS" \
-        -- ':(exclude)tests/style.bats' ':(exclude)docs/glossary.md')" || rc=$?
-    # git grep 은 찾지 못하면 1 로 끝난다. 그 밖의 실패를 "없음"으로 삼키면 검사가 조용히 꺼진다.
-    [ "$rc" -le 1 ] || { echo "git grep 실패 (종료 $rc)"; false; }
-    [ -z "$hits" ] || {
+    _grep_tracked -n -E -- "$OLD_TERMS" \
+        -- ':(exclude)tests/style.bats' ':(exclude)docs/glossary.md'
+    [ -z "$HITS" ] || {
         echo "용어집(docs/glossary.md) 4절의 표기를 써라. 쓰지 않을 표기: $OLD_TERMS"
-        echo "$hits"
+        echo "$HITS"
         false
     }
 }
@@ -154,12 +158,11 @@ setup() {
 @test "style: 추적 파일에 AI 저작 표기가 없다" {
     # 트레일러 형태(줄 시작)와 생성 표기만 잡는다. 방법론 문서가 금지 규칙을
     # 설명하며 그 이름을 문장 중간에 인용하는 것은 저작 표기가 아니다.
-    local hits
-    hits="$(git -C "$REPO" grep -nE '^Co-Authored-By:|^Claude-Session:|Generated with .*Claude Code' \
-            -- . ':(exclude)tests/style.bats' ':(exclude).githooks/commit-msg' || true)"
-    [ -z "$hits" ] || {
+    _grep_tracked -nE '^Co-Authored-By:|^Claude-Session:|Generated with .*Claude Code' \
+        -- . ':(exclude)tests/style.bats' ':(exclude).githooks/commit-msg'
+    [ -z "$HITS" ] || {
         echo "AI 저작 표기가 남아 있다:"
-        echo "$hits"
+        echo "$HITS"
         false
     }
 }

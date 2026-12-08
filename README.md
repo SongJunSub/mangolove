@@ -10,17 +10,7 @@ MangoLove는 Claude Code를 감쌉니다. 4-track 방법론을 시스템 프롬�
 
 ## 하네스 위에 얹는 하네스
 
-모델을 감싸 실제로 일하게 만드는 실행 골격을 **하네스**라고 합니다. 루프, 도구, 상태, 대화 이력, 장기 기억, 도메인 지식, 컨텍스트, 권한, 상한, 관측이 그 구성 요소입니다. Claude Code는 그 자체로 하네스이고, MangoLove는 그 위에 얹는 하네스 계층입니다. 새 도구는 더하지 않습니다.
-
-| 구성 요소 | MangoLove가 더하는 것 |
-|---|---|
-| 도메인 지식 | 방법론(시스템 프롬프트), 필요할 때만 읽히는 스킬 |
-| 권한 | 커밋 게이트, 리뷰 게이트: 코드가 종료 코드로 커밋과 push를 막습니다 |
-| 루프와 상한 | DoD 게이트: 완료 기준 스크립트가 통과해야 턴이 끝나고, 시도 횟수에 상한이 있습니다 |
-| 상태 | `.progress.md`, 완료 기준 스크립트, 리뷰 원장 |
-| 관측 | `mangolove efficacy`, `cost`, `eval`, 상태줄 |
-
-다음 순서를 코드가 정할 수 있는 일(트랙 계산, 리뷰 실행 여부, 완료 기준 통과)은 게이트가 맡고, 변경의 의미와 설계 판단만 모델이 맡습니다. 처음 보는 용어는 [용어집](docs/glossary.md)에 있습니다.
+모델을 감싸 실제로 일하게 만드는 실행 골격(루프, 도구, 상태, 기억, 권한, 상한, 관측 등)을 **하네스**라고 합니다. Claude Code는 그 자체로 하네스이고, MangoLove는 그 위에 얹는 하네스 계층입니다. 구성 요소별로 무엇을 더하는지와 처음 보는 용어는 [용어집](docs/glossary.md)에 있습니다.
 
 ## `claude` vs `mangolove`
 
@@ -129,7 +119,7 @@ mangolove sessions            # 저장된 세션 목록
 ### 측정, 자가평가
 ```bash
 mangolove impact [sha]        # 변경의 결정적 트랙/영향도 (워킹트리 또는 커밋)
-mangolove efficacy            # 게이트가 막은 것 + 강제하지 않고 넘긴 것 + 트랙 under-triage
+mangolove efficacy            # 게이트가 막은 것 + 강제하지 않고 넘긴 것 + 트랙 과소 판정
 mangolove eval                # 자가평가: impact-score 보정도 (정직한 known-gap 포함)
 mangolove ab                  # A/B 비교 실험 (방법론 vs 맨 claude): 채점 엔진 자체검증
 mangolove ab live             # cc-plugin eval 을 플러그인 있는/없는 arm 으로 실세션 실행 (과금, 상한 $3)
@@ -162,7 +152,7 @@ mangolove audit-methodology   # 방법론 파일 감사: 섹션별 부피, 강�
 ```
 Change-Track: <Trivial|Small|Medium|Large>
 ```
-`mangolove efficacy`가 이 선언값을 코드가 계산한 floor와 대조해 **under-triage**(영향도보다 가볍게 선언된 변경, 리뷰 누락 신호)를 보고합니다. 미기재 시 측정에서만 빠질 뿐 동작에는 영향 없습니다.
+`mangolove efficacy`가 이 선언값을 코드가 계산한 floor와 대조해 **과소 판정**(under-triage: 영향도보다 가볍게 선언된 변경, 리뷰 누락 신호)를 보고합니다. 미기재 시 측정에서만 빠질 뿐 동작에는 영향 없습니다.
 
 ### 기타
 ```bash

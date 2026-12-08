@@ -19,6 +19,9 @@ setup() {
     # UTF-8 바이트로 만든다 (bash 3.2 에도 \u 없이 동작).
     EM_DASH="$(printf '\xe2\x80\x94')"      # U+2014
     MIDDOT="$(printf '\xc2\xb7')"           # U+00B7
+    # 용어집(docs/glossary.md)이 쓰지 않기로 한 표기. 낱말은 리터럴로 적고
+    # 이 파일과 용어집을 검사 대상에서 뺀다(AI 저작 표기 검사와 같은 방식).
+    OLD_TERMS='워크플로우|디렉토리|메서드러지'
 }
 
 @test "style: em dash 가 추적 파일 어디에도 없다" {
@@ -50,13 +53,11 @@ setup() {
 @test "style: 용어집이 정한 표기만 쓴다 (워크플로, 디렉터리, 방법론)" {
     # 2026-12-08 에 같은 말이 두 가지로 적힌 것(110건 넘게)을 한 번에 바로잡았다.
     # 프롬프트 규칙으로만 두면 em dash 처럼 다시 자라므로 여기서 막는다.
-    # 낱말은 이 파일에 이어 적지 않는다(검사가 자기 자신을 잡는다). 용어집은
-    # 쓰지 않을 표기를 보여 줘야 하므로 뺀다.
     local hits
-    hits="$(git -C "$REPO" grep -n -E -- "워크플로""우|디렉토""리|메서드""러지" \
-        -- ':!docs/glossary.md' || true)"
+    hits="$(git -C "$REPO" grep -n -E -- "$OLD_TERMS" \
+        -- ':(exclude)tests/style.bats' ':(exclude)docs/glossary.md' || true)"
     [ -z "$hits" ] || {
-        echo "용어집(docs/glossary.md)의 표기를 써라: 워크플로, 디렉터리, 방법론"
+        echo "용어집(docs/glossary.md) 4절의 표기를 써라. 쓰지 않을 표기: $OLD_TERMS"
         echo "$hits"
         false
     }

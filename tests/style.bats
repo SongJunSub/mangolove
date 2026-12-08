@@ -53,9 +53,11 @@ setup() {
 @test "style: 용어집이 정한 표기만 쓴다 (워크플로, 디렉터리, 방법론)" {
     # 2026-12-08 에 같은 말이 두 가지로 적힌 것(110건 넘게)을 한 번에 바로잡았다.
     # 프롬프트 규칙으로만 두면 em dash 처럼 다시 자라므로 여기서 막는다.
-    local hits
+    local hits rc=0
     hits="$(git -C "$REPO" grep -n -E -- "$OLD_TERMS" \
-        -- ':(exclude)tests/style.bats' ':(exclude)docs/glossary.md' || true)"
+        -- ':(exclude)tests/style.bats' ':(exclude)docs/glossary.md')" || rc=$?
+    # git grep 은 찾지 못하면 1 로 끝난다. 그 밖의 실패를 "없음"으로 삼키면 검사가 조용히 꺼진다.
+    [ "$rc" -le 1 ] || { echo "git grep 실패 (종료 $rc)"; false; }
     [ -z "$hits" ] || {
         echo "용어집(docs/glossary.md) 4절의 표기를 써라. 쓰지 않을 표기: $OLD_TERMS"
         echo "$hits"

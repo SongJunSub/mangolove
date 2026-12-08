@@ -1502,7 +1502,8 @@ required_skills() {
     case "$track" in
         Medium) out="simplify code-review" ;;
         # Large 는 신호와 무관하게 security-review 까지: 신호 감지가 자체 권한 검사 함수를
-        # 놓치는 알려진 갭(self-eval known_gap)이 있어 Large 판정이 마지막 안전망이다.
+        # 놓치는 알려진 갭(self-eval known_gap)이 있어, 큰 변경에 섞인 그런 코드를 이 규칙이
+        # 덮는다. 그 함수만 바꾼 작은 변경은 여기서도 덮이지 않는다(신호 감지 쪽 갭).
         Large)  out="simplify code-review security-review" ;;
         *)      return 0 ;;
     esac

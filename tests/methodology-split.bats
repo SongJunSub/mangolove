@@ -100,7 +100,7 @@ _mirror() {
         "$m/methodology/strict.md" > "$m/s.md" && mv "$m/s.md" "$m/methodology/strict.md"
     run bash "$m/lib/gen-methodology.sh" "$m/out"
     [ "$status" -ne 0 ]
-    [[ "$output" == *"목적지"* ]]
+    [[ "$output" == *"Large 워크플로 단계 안에"* ]]
     rm -rf "$m"
 }
 

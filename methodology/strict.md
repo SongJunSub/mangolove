@@ -801,10 +801,12 @@ Trivial/Small Track도 구현 착수 전에 **DoD를 한 줄로 선언**한다 (
 - **Large Track**: `code-review` + 반례 리뷰어 1명
 
 #### Claude Code 내장 스킬 자동 호출
+변경 유형(UI, API, DB 스키마, 인증, 성능, CI/CD)별로 리뷰에서 특히 볼 관점은 `mangolove-spec`의 「변경 유형별 리뷰 중점」 표를 따른다.
+
 코드 리뷰 단계 진입 시, 서브에이전트 리뷰와 함께 다음 내장 스킬을 호출한다. 실존 이름만 쓴다. `/review` 라는 스킬은 없다.
 - **`code-review`**: 변경 사항 전체에 대한 PR 수준 코드 리뷰를 실행한다
 - **`security-review`**: 현재 브랜치의 변경 사항에 대한 보안 취약점 리뷰를 실행한다
-  - Large는 항상, 그 밖의 트랙은 DB/인증/외부 API 신호가 있을 때 필수다. 보안 관점 리뷰는 `security-review`가 맡는다(별도 보안 서브에이전트 불필요). Large에서 빼지 않는 이유: 신호 감지가 자체 권한 검사 함수(`require_role` 같은)를 인증 변경으로 잡지 못하는 알려진 갭이 있다(`lib/self-eval.sh`의 known_gap 픽스처). 그 갭이 닫히기 전에는 Large라는 사실이 보안 리뷰의 마지막 안전망이다
+  - Large는 항상, 그 밖의 트랙은 DB/인증/외부 API 신호가 있을 때 필수다. 보안 관점 리뷰는 `security-review`가 맡는다(별도 보안 서브에이전트 불필요). Large에서 빼지 않는 이유: 신호 감지가 자체 권한 검사 함수(`require_role` 같은)를 인증 변경으로 잡지 못하는 알려진 갭이 있다(`lib/self-eval.sh`의 known_gap 픽스처). 큰 변경 안에 섞인 그런 코드는 Large 규칙이 보안 리뷰로 덮는다. 그 함수만 바꾼 작은 변경은 Trivial/Small로 판정돼 이 규칙으로도 덮이지 않는다(신호 감지를 넓혀야 닫히는 갭이다)
 
 이 목록은 코어의 「트랙별 필수 리뷰」 표를 따르고, `lib/review-gate.sh` 가 push 시점에 실행 여부를 대조한다.
 

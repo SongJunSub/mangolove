@@ -31,6 +31,9 @@ load review_gate_helper
 @test "policy: Large 는 신호가 없어도 security-review 까지 (신호 감지의 알려진 갭을 덮는다)" {
     run bash "$GATE" required Large false false false
     [ "$output" = "simplify code-review security-review" ]
+    # 신호가 함께 있어도 security-review 를 두 번 내지 않는다(중복 방지 분기)
+    run bash "$GATE" required Large false true false
+    [ "$output" = "simplify code-review security-review" ]
 }
 
 @test "policy: DB/인증/외부API 신호가 있으면 트랙과 무관하게 security-review 추가" {

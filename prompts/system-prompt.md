@@ -157,6 +157,8 @@ Stop 훅이 매 턴 종료 시 `./.mangolove/dod.sh` 를 실행해 DoD 통과를
 | 코드 리뷰 | `Skill("code-review")` | Medium, Large |
 | 보안 리뷰 | `Skill("security-review")` | Large, 그리고 DB/인증/외부 API 변경이 있는 모든 트랙 |
 
+이 표의 트랙 조건은 방법론의 「트랙별 필수 리뷰」 표를 옮긴 것이다. 둘이 다르면 방법론 표를 따른다.
+
 ### 호출 규칙
 - **실존하는 이름만 쓴다.** 스킬은 `simplify`, `code-review`, `security-review` 다. `/plan` 과 `/review` 라는 스킬은 **없다**: 계획은 `EnterPlanMode` 도구이고, 코드 리뷰의 실제 이름은 `code-review` 다. 없는 이름을 호출하려다 실패한 뒤 "돌리지 않았습니다"로 보고하는 것이 이 표가 틀렸을 때의 전형적인 결말이다.
 - 트랙별 필수 목록의 **단일 출처는 방법론의 「트랙별 필수 리뷰」 표**이며, `lib/review-gate.sh` 의 `required_skills` 가 같은 표를 코드로 강제한다(push 경계). 이 문서가 그 표와 어긋나면 방법론과 게이트를 따른다.

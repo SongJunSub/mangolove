@@ -9,7 +9,8 @@
 테스트는 범위를 다시 적지 않고 `gen-methodology.sh --print-ranges` 로 물어본다.
 
 구조가 바뀌면 생성기가 큰소리로 실패한다. 경계 헤딩이 바뀌거나 중복되면, 꼬리 영역에
-새 `## ` 섹션이 생기면, `## Large Track 워크플로` 헤더와 `### 1단계` 사이에 내용이
+새 `## ` 섹션이 생기면, Large 워크플로 단계(1단계 ~ 서브에이전트 규칙 앞) 안에 새 `## ` 섹션이
+생기면, `## Large Track 워크플로` 헤더와 `### 1단계` 사이에 내용이
 끼면 즉시 멈춘다. 새 섹션의 목적지(코어 상주 vs 온디맨드 스킬)는 사람이 정해야 하는
 결정이라 자동으로 흡수시키지 않는다. 이 가드레일은 `tests/methodology-split.bats` 의
 변이 테스트 6건이 지킨다.
@@ -18,8 +19,8 @@
 |---|---|---|
 | 해결 접근 원칙, 구현 선택 원칙, 자동 행동 전환, 작업 규모 분류, 트랙별 필수 리뷰, 스킵 금지, 승인 원칙, 작은 편집 루프, 세션 위생, 진행 외부화, 장기 기억, 자가수정 루프, 경계면 교차검증, Dry-run 게이트 | **core.md** | 트랙 판정, 승인, **안전 절차** 전부 코어 상주 |
 | `## Large Track 워크플로` 헤더 | *(드롭)* | core.md의 "트랙 워크플로 상세" 포인터로 대체 |
-| 1~5단계: 분석, Spec, 7종 템플릿, 마이그레이션 전략, Spec 적대 리뷰, Product/Eng 리뷰, 최종 승인 | **skill: mangolove-spec** | Medium/Large Spec 단계 |
-| 6~10단계: 구현, 셀프 리뷰, code-review + 반례 find→verify, 변경 유형별 리뷰 중점, Dashboard, 완료 보고 | **skill: mangolove-large-review** | Large 구현~완료 |
+| 1~5단계: 분석, Spec, 7종 템플릿, 마이그레이션 전략, Spec 적대 리뷰, Product/Eng 리뷰, 변경 유형별 리뷰 중점, 최종 승인 | **skill: mangolove-spec** | Medium/Large Spec 단계 |
+| 6~10단계: 구현, 셀프 리뷰, code-review + 반례 find→verify, Dashboard, 완료 보고 | **skill: mangolove-large-review** | Large 구현~완료 |
 | 서브에이전트 병렬 작업 규칙 | **skill: mangolove-subagent-worktree** | 병렬 작업 시에만 |
 | CI/CD 워크플로 작업 규칙 | **skill: mangolove-cicd** | CI/CD 변경 시에만 |
 | 신뢰성 게이트 | **core.md** | 메타원칙, 상주 |

@@ -730,7 +730,7 @@ do_doctor() {
     echo -e "  \033[38;5;113m✓\033[0m Skills: ${skill_count}"
 
     # Methodology delivery (monolith / split) + cc-plugin health
-    echo -e "  \033[38;5;113m✓\033[0m Methodology mode: ${MANGOLOVE_METHODOLOGY_MODE:-split}"
+    echo -e "  \033[38;5;113m✓\033[0m Methodology mode: $(effective_methodology_mode)"
     if [ -f "$CORE_METHODOLOGY_FILE" ] && [ -f "$CC_PLUGIN_DIR/.claude-plugin/plugin.json" ]; then
         # "건너뜀"과 "실패"는 다른 상태다. 한 줄로 뭉개면 깨진 플러그인이 claude 미설치처럼
         # 보이고, claude 는 깨진 --plugin-dir 를 조용히 미로드한다. 실패면 사유를 보여준다.
@@ -979,6 +979,17 @@ methodology_split_ready() {
     [ -f "$CORE_METHODOLOGY_FILE" ] && [ -f "$CC_PLUGIN_DIR/.claude-plugin/plugin.json" ]
 }
 
+# 세션이 실제로 싣는 방법론 전달 방식. 설정이 정확히 split 이고 core.md 와 cc-plugin 이 있을
+# 때만 split 이고, 그 밖(빈 값, 오타, 파일 누락)은 전부 monolith 다. 세션 조립, doctor,
+# audit-methodology 가 이 판정 하나를 쓴다: 따로 판정하면 진단과 실제가 갈라진다.
+effective_methodology_mode() {
+    if [ "$MANGOLOVE_METHODOLOGY_MODE" = "split" ] && methodology_split_ready; then
+        echo split
+    else
+        echo monolith
+    fi
+}
+
 # Recognized project build markers. Kept in one place so sub-project detection and the
 # "is the CWD itself a project?" guard use the SAME set (they used to diverge: the guard
 # only checked 3 of these, so the picker could false-positive inside Kotlin/Go/Rust/Python
@@ -1083,11 +1094,8 @@ main() {
             ;;
         audit-methodology)
             shift
-            # 세션이 실제로 싣는 방식을 넘긴다: config.sh 값에 더해, split 인데 core.md/cc-plugin 이
-            # 없으면 세션처럼 monolith 로 떨어진다(아래 세션 조립의 폴백과 같은 판정).
-            local_mode="monolith"
-            [ "$MANGOLOVE_METHODOLOGY_MODE" = "split" ] && methodology_split_ready && local_mode="split"
-            MANGOLOVE_METHODOLOGY_MODE="$local_mode" bash "$AUDIT_SCRIPT" "${1:-report}"
+            # 세션이 실제로 싣는 방식을 넘긴다. config.sh 값은 하위 스크립트에 닿지 않는다.
+            MANGOLOVE_METHODOLOGY_MODE="$(effective_methodology_mode)" bash "$AUDIT_SCRIPT" "${1:-report}"
             exit 0
             ;;
         eval)
@@ -1226,7 +1234,9 @@ main() {
 
     # Show banner
     if [ "$MANGOLOVE_SHOW_BANNER" = "true" ]; then
-        bash "$BANNER_SCRIPT"
+        # config.sh 값은 내보내지 않으므로(훅 프로세스에 닿지 않게 하는 설계) 배너가 보여 줄
+        # 모델은 여기서 넘긴다.
+        MANGOLOVE_MODEL="$MANGOLOVE_MODEL" bash "$BANNER_SCRIPT"
     fi
 
     # Log session start (background, non-blocking)
@@ -1244,7 +1254,7 @@ main() {
     # install never silently ships bare claude with the methodology stripped.
     local USE_CC_PLUGIN=0
     local methodology=""
-    if [ "$MANGOLOVE_METHODOLOGY_MODE" = "split" ] && methodology_split_ready; then
+    if [ "$(effective_methodology_mode)" = "split" ]; then
         methodology=$(cat "$CORE_METHODOLOGY_FILE")
         USE_CC_PLUGIN=1
     else

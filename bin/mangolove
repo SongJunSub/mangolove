@@ -735,8 +735,10 @@ do_doctor() {
         echo -e "  \033[38;5;113m✓\033[0m Methodology mode: ${eff_mode}"
     else
         # 설정과 실제가 다르면(빈 값, 오타, split 파일 누락) 세션은 경고 없이 monolith로 싣기도
-        # 한다. 원래 설정값을 함께 보여 줘야 왜 split이 아닌지 알 수 있다.
-        echo -e "  \033[38;5;220m△\033[0m Methodology mode: ${eff_mode} (설정값 '${MANGOLOVE_METHODOLOGY_MODE}': split이 아니거나 core.md/cc-plugin이 없음)"
+        # 한다. 원래 설정값과 실제 이유를 함께 보여 줘야 왜 split이 아닌지 알 수 있다.
+        local why="split이나 monolith가 아님"
+        [ "$MANGOLOVE_METHODOLOGY_MODE" = "split" ] && why="core.md 또는 cc-plugin이 없음"
+        echo -e "  \033[38;5;220m△\033[0m Methodology mode: ${eff_mode} (설정값 '${MANGOLOVE_METHODOLOGY_MODE}': ${why})"
     fi
     if methodology_split_ready; then
         # "건너뜀"과 "실패"는 다른 상태다. 한 줄로 뭉개면 깨진 플러그인이 claude 미설치처럼
@@ -1189,15 +1191,11 @@ main() {
                 fi
                 ;;
             # --model은 claude에 그대로 넘기지 않고 설정값을 덮어쓴다. 그래야 배너가 실제 세션
-            # 모델을 보여 주고, claude가 --model을 두 번 받지 않는다.
+            # 모델을 보여 주고, claude가 --model을 두 번 받지 않는다. 빈 값은 Claude Code 기본값이다.
             --model)
-                if [ -n "${2:-}" ]; then
-                    MANGOLOVE_MODEL="$2"
-                    shift 2
-                else
-                    remaining_args+=("$1")
-                    shift
-                fi
+                MANGOLOVE_MODEL="${2:-}"
+                shift
+                [ $# -gt 0 ] && shift
                 ;;
             --model=*)
                 MANGOLOVE_MODEL="${1#--model=}"

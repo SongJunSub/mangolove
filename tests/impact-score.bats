@@ -678,11 +678,11 @@ _repo_with_base() {
     while IFS= read -r line; do
         n=$((n + 1))
         printf '%s\n' "$line" > "$r/src/f$n.ts"
-        sha=$(_mkcommit "$r" "authfn$n")
+        sha=$(_mkcommit "$r" "authfn$n" </dev/null)
         cd "$r"
-        run bash "$(IMPACT)" score "$sha"
+        run bash "$(IMPACT)" score "$sha" </dev/null
         [[ "$output" == *'"auth":true'* ]] || { echo "놓침: $line"; return 1; }
-        [[ "$output" == *'"track_floor":"Large"'* ]]
+        [[ "$output" == *'"track_floor":"Large"'* ]] || { echo "Large 아님: $line"; return 1; }
     done <<'EOF'
 fn require_role(u: User) -> bool { u.is_admin() }
 const ok = Permission.hasPermission('reservation', 'csv');
@@ -690,7 +690,9 @@ const ok = Permission.hasPermission('reservation', 'csv');
 <Route path="*" element={<RequireAuth><NotFound /></RequireAuth>} />
 @login_required
 if (!hasRole("ADMIN")) throw new Forbidden();
+	if !user.HasRole("admin") {
 EOF
+    [ "$n" -eq 7 ]
 }
 
 @test "impact: 화면 분기용 isAdmin, 상수, 더 긴 이름, 테스트 함수 이름은 auth로 잡지 않는다" {

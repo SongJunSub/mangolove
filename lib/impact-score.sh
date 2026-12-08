@@ -96,7 +96,7 @@ _added_code() {
 # requireAdmin과 괄호 없는 RequireAuth(JSX 라우트 가드)는 로컬 레포 코드에서 실제로 쓰여 넣었다.
 # 실측(2026-12-08, 로컬 레포 34,436커밋): 이 규칙으로 새로 잡힌 19건이 모두 권한 가드, 권한
 # 검사였다.
-_AUTH_FN_RE='(^|[^A-Za-z0-9_])((require_roles?|requireRoles?|RequireRoles?|require_admin|requireAdmin|RequireAdmin|requireAuth|RequireAuth)([^A-Za-z0-9_]|$)|(has(Any)?(Roles?|Authority)|has_(any_)?(roles?|authority)|([Cc]heck|[Hh]as|[Rr]equire|[Ee]nsure|[Vv]erify)_?[Pp]ermissions?)\(|@(login_required|permission_required|requires_auth)([^A-Za-z0-9_]|$)|(login_required|permission_required|requires_auth)\()'
+_AUTH_FN_RE='(^|[^A-Za-z0-9_])((require_roles?|requireRoles?|RequireRoles?|require_admin|requireAdmin|RequireAdmin|requireAuth|RequireAuth)([^A-Za-z0-9_]|$)|([Hh]as(Any)?(Roles?|Authority)|has_(any_)?(roles?|authority)|([Cc]heck|[Hh]as|[Rr]equire|[Ee]nsure|[Vv]erify)_?[Pp]ermissions?)\(|@(login_required|permission_required|requires_auth)([^A-Za-z0-9_]|$)|(login_required|permission_required|requires_auth)\()'
 
 _rank() { case "$1" in Small) echo 1;; Medium) echo 2;; Large) echo 3;; *) echo 0;; esac; }
 _track_from_rank() { case "$1" in 1) echo Small;; 2) echo Medium;; 3) echo Large;; *) echo Trivial;; esac; }

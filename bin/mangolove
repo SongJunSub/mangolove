@@ -731,7 +731,7 @@ do_doctor() {
 
     # Methodology delivery (monolith / split) + cc-plugin health
     echo -e "  \033[38;5;113m✓\033[0m Methodology mode: $(effective_methodology_mode)"
-    if [ -f "$CORE_METHODOLOGY_FILE" ] && [ -f "$CC_PLUGIN_DIR/.claude-plugin/plugin.json" ]; then
+    if methodology_split_ready; then
         # "건너뜀"과 "실패"는 다른 상태다. 한 줄로 뭉개면 깨진 플러그인이 claude 미설치처럼
         # 보이고, claude 는 깨진 --plugin-dir 를 조용히 미로드한다. 실패면 사유를 보여준다.
         local pv_out
@@ -980,8 +980,8 @@ methodology_split_ready() {
 }
 
 # 세션이 실제로 싣는 방법론 전달 방식. 설정이 정확히 split 이고 core.md 와 cc-plugin 이 있을
-# 때만 split 이고, 그 밖(빈 값, 오타, 파일 누락)은 전부 monolith 다. 세션 조립, doctor,
-# audit-methodology 가 이 판정 하나를 쓴다: 따로 판정하면 진단과 실제가 갈라진다.
+# 때만 split 이고, 그 밖(빈 값, 오타, 파일 누락)은 전부 monolith 다. 진단이 실제와 갈라지지
+# 않도록 모드를 보여 주거나 넘기는 곳은 모두 이 판정을 쓴다.
 effective_methodology_mode() {
     if [ "$MANGOLOVE_METHODOLOGY_MODE" = "split" ] && methodology_split_ready; then
         echo split
@@ -1094,7 +1094,7 @@ main() {
             ;;
         audit-methodology)
             shift
-            # 세션이 실제로 싣는 방식을 넘긴다. config.sh 값은 하위 스크립트에 닿지 않는다.
+            # 세션이 실제로 싣는 방식을 넘긴다.
             MANGOLOVE_METHODOLOGY_MODE="$(effective_methodology_mode)" bash "$AUDIT_SCRIPT" "${1:-report}"
             exit 0
             ;;
@@ -1248,8 +1248,8 @@ main() {
     SYSTEM_PROMPT=$(build_system_prompt)
 
     # Inject methodology (Branch by Abstraction).
-    #   monolith (default): append full strict.md: behavior parity with pre-diet releases.
-    #   split: append lean core.md and load heavy procedures on-demand via cc-plugin skills.
+    #   split (default): append lean core.md and load heavy procedures on-demand via cc-plugin skills.
+    #   monolith: append full strict.md (empty or unknown values land here, see effective_methodology_mode).
     # split falls back to monolith (loud) when core.md / cc-plugin are missing, so a partial
     # install never silently ships bare claude with the methodology stripped.
     local USE_CC_PLUGIN=0

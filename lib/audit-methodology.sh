@@ -81,7 +81,7 @@ section_table() {
 volume() {
     local sl sc cl cc mode
     sl="$(wc -l < "$SRC" | tr -d ' ')"; sc="$(wc -c < "$SRC" | tr -d ' ')"
-    mode="${MANGOLOVE_METHODOLOGY_MODE:-split}"   # 제품 기본값(bin/mangolove)과 같게 둔다
+    mode="${MANGOLOVE_METHODOLOGY_MODE:-split}"   # 직접 실행할 때의 기본값. mangolove 는 세션 판정 결과를 넘긴다
     printf '  현재 전달 모드: %s\n' "$mode"
     printf '  strict.md (monolith 주입): %s줄 / %s / ≈%d~%d 토큰\n' \
         "$sl" "$(_fmt_kb "$sc")" "$((sc / 2))" "$((sc * 10 / 16))"

@@ -806,7 +806,7 @@ Trivial/Small Track도 구현 착수 전에 **DoD를 한 줄로 선언**한다 (
 코드 리뷰 단계 진입 시, 서브에이전트 리뷰와 함께 다음 내장 스킬을 호출한다. 실존 이름만 쓴다. `/review` 라는 스킬은 없다.
 - **`code-review`**: 변경 사항 전체에 대한 PR 수준 코드 리뷰를 실행한다
 - **`security-review`**: 현재 브랜치의 변경 사항에 대한 보안 취약점 리뷰를 실행한다
-  - Large는 항상, 그 밖의 트랙은 DB/인증/외부 API 신호가 있을 때 필수다. 보안 관점 리뷰는 `security-review`가 맡는다(별도 보안 서브에이전트 불필요). Large에서 빼지 않는 이유: 신호 감지는 권한 함수를 이름 규칙(`require_role`, `RequireAuth`, `hasPermission` 등)으로만 알아본다. 이름 규칙이 없는 권한 함수(`canEdit` 안에서 `isAdmin()`을 부르는 식)는 인증 변경으로 잡지 못하는 알려진 갭이다(`lib/self-eval.sh`의 known_gap 픽스처). 큰 변경 안에 섞인 그런 코드는 Large 규칙이 보안 리뷰로 덮지만, 그 함수만 바꾼 작은 변경은 덮이지 않는다
+  - Large는 항상, 그 밖의 트랙은 DB/인증/외부 API 신호가 있을 때 필수다. 보안 관점 리뷰는 `security-review`가 맡는다(별도 보안 서브에이전트 불필요). Large에서 빼지 않는 이유: 신호 감지는 권한 함수를 이름 규칙(`lib/impact-score.sh`의 `_AUTH_FN_RE`)으로만 알아본다. 이름 규칙이 없는 권한 함수(`canEdit` 안에서 `isAdmin()`을 부르는 식)는 인증 변경으로 잡지 못하는 알려진 갭이다(`lib/self-eval.sh`의 known_gap 픽스처). 큰 변경 안에 섞인 그런 코드는 Large 규칙이 보안 리뷰로 덮지만, 그 함수만 바꾼 작은 변경은 덮이지 않는다
 
 이 목록은 코어의 「트랙별 필수 리뷰」 표를 따르고, `lib/review-gate.sh` 가 push 시점에 실행 여부를 대조한다.
 

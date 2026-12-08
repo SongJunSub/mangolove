@@ -151,8 +151,7 @@ compute() {
         db=1
     fi
     if printf '%s' "$names" | grep -qiE '(^|/)(auth|authn|authz|security|oauth|jwt|rbac|permissions|login|signin)/' \
-       || printf '%s' "$added" | grep -qiE '(@PreAuthorize|@Secured|@RolesAllowed|@EnableWebSecurity|SecurityConfig|SecurityFilterChain|SecurityContextHolder|AuthenticationManager|UsernamePasswordAuthenticationToken|UserDetailsService|authenticate\(|authorize\(|bcrypt|argon2|scrypt|passport|next-auth|verifyPassword|\[Authorize|RequireAuthorizationLayer|tower_http::auth|axum_login|HttpAuthentication)' \
-       || printf '%s' "$added" | grep -qiE "$_AUTH_FN_RE"; then
+       || printf '%s' "$added" | grep -qiE -e '(@PreAuthorize|@Secured|@RolesAllowed|@EnableWebSecurity|SecurityConfig|SecurityFilterChain|SecurityContextHolder|AuthenticationManager|UsernamePasswordAuthenticationToken|UserDetailsService|authenticate\(|authorize\(|bcrypt|argon2|scrypt|passport|next-auth|verifyPassword|\[Authorize|RequireAuthorizationLayer|tower_http::auth|axum_login|HttpAuthentication)' -e "$_AUTH_FN_RE"; then
         auth=1
     fi
     if printf '%s' "$added" | grep -qiE '(RestTemplate|WebClient|HttpClient|OkHttp|@FeignClient|RestClient|[^A-Za-z]axios[.(]|[^A-Za-z]fetch\(|requests\.(get|post|put|delete|patch|head)\(|httpx\.|urllib|http\.(Get|Post|NewRequest|Do)\(|reqwest::(get|post|put|delete|Client)|HTTPoison\.|Faraday\.)'; then

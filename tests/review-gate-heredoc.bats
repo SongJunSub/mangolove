@@ -46,6 +46,10 @@ load review_gate_helper
     _commit_external_api
     _gate "git push"
     [ "$status" -eq 0 ]
+    # 근거는 효능 원장에 남아 나중에 mangolove efficacy 로 읽을 수 있어야 한다.
+    # 우회는 자기 신고라 막지 못하니, 사후에 읽을 기록이 유일한 안전장치다.
+    grep -q '"kind":"bypassed","note":"리뷰 3종 실행, 델타는 테스트 파일뿐"' \
+        "$MANGOLOVE_DIR/efficacy/proj.jsonl"
 }
 
 @test "우회: 근거 없이 부르면 거부한다 (왜 우회했는지가 기록의 전부다)" {

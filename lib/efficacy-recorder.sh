@@ -6,7 +6,8 @@
 # 기록, 집계한다. cost/stats(노력, 부피)와 달리 효능(무엇을 막았나)을 측정.
 #
 #   record-block <phase> <kind>  게이트 차단 시 실시간 append (결정적: 게이트 자신의 차단 결정)
-#   record-skip  <phase> <kind>  게이트가 강제하지 않고 넘긴 시점 (우회, 소유권, 해제 등)
+#   record-skip  <phase> <kind> [note]  게이트가 강제하지 않고 넘긴 시점 (우회, 소유권, 해제 등).
+#                                note 는 우회 근거처럼 나중에 읽을 설명이다. 줄 끝 필드라 phase/kind 집계에 닿지 않는다
 #   report                       차단 원장 + 넘긴 것 + 리스크 분포 + under-triage + revert 신호
 #
 # 저장: ${MANGOLOVE_DIR:-~/.mangolove}/efficacy/<project>.jsonl (로컬 전용)
@@ -28,16 +29,28 @@ _project() {
 }
 _ledger() { printf '%s/%s.jsonl' "$EFF_DIR" "$(_project)"; }
 
-# 원장 1줄 기록 (비차단, 실패무시: 게이트 동작을 절대 방해하지 않음). $1=type $2=phase $3=kind
+# 원장 1줄 기록 (비차단, 실패무시: 게이트 동작을 절대 방해하지 않음). $1=type $2=phase $3=kind $4=note(선택)
 _record() {
     mkdir -p "$EFF_DIR" 2>/dev/null || return 0
-    local ts t p k
+    local ts t p k n note=""
     ts="$(date '+%Y-%m-%dT%H:%M:%S' 2>/dev/null || echo '')"
     # JSON 이스케이프 (역슬래시 먼저, 그다음 따옴표): 향후 명령유래 문자열 호출에도 유효 JSON 보장
     t="${1:-?}"
     p="${2:-?}"; p="${p//\\/\\\\}"; p="${p//\"/\\\"}"
     k="${3:-?}"; k="${k//\\/\\\\}"; k="${k//\"/\\\"}"
-    printf '{"ts":"%s","type":"%s","phase":"%s","kind":"%s"}\n' "$ts" "$t" "$p" "$k" \
+    n="${4:-}"
+    if [ -n "$n" ]; then
+        # 바이트 수로 자른 근거는 한글 한 글자가 반쯤 잘려 있을 수 있다. 깨진 바이트를 버리고
+        # 제어 문자를 공백으로 바꿔 한 줄짜리 유효한 JSON 을 지킨다.
+        # iconv -c 는 버린 바이트가 있으면 출력은 내고 1 로 끝나므로 종료 코드가 아니라 출력을 본다.
+        local raw="$n"
+        n="$(printf '%s' "$raw" | iconv -c -f UTF-8 -t UTF-8 2>/dev/null)"
+        [ -n "$n" ] || n="$raw"
+        n="$(printf '%s' "$n" | tr '\000-\037' ' ' | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')"
+        n="${n//\\/\\\\}"; n="${n//\"/\\\"}"
+        note=",\"note\":\"$n\""
+    fi
+    printf '{"ts":"%s","type":"%s","phase":"%s","kind":"%s"%s}\n' "$ts" "$t" "$p" "$k" "$note" \
         >> "$(_ledger)" 2>/dev/null || true
 }
 
@@ -45,7 +58,7 @@ record_block() { _record block "${1:-}" "${2:-}"; }
 
 # 게이트가 강제할 수 있었으나 넘긴 시점. 차단이 아니므로 차단 집계에 절대 들어가지 않는다.
 # 이 눈금이 없으면 "게이트가 얼마나 자주 손을 떼는가"를 볼 방법이 없다.
-record_skip() { _record skip "${1:-}" "${2:-}"; }
+record_skip() { _record skip "${1:-}" "${2:-}" "${3:-}"; }
 
 report() {
     local lg; lg="$(_ledger)"
@@ -102,6 +115,14 @@ report() {
             | sed -E 's/.*"phase":"([^"]*)","kind":"([^"]*)".*/\1\/\2/' \
             | sort | uniq -c | sort -rn \
             | while read -r c pk; do printf '  %-26s %s\n' "$pk" "$c"; done
+        # 우회는 자기 신고라 게이트가 막지 못한다. 근거를 다시 읽을 수 있어야 그 판단을 사후에 따져 볼 수 있다.
+        if grep -q '"type":"skip".*"note":' "$lg" 2>/dev/null; then
+            echo ""
+            echo "  최근 우회 근거 (최근 5건):"
+            grep '"type":"skip".*"note":' "$lg" 2>/dev/null | tail -5 \
+                | sed -E 's/^\{"ts":"([^"]*)".*"phase":"([^"]*)","kind":"([^"]*)","note":"(.*)"\}$/    \1  \2\/\3  \4/' \
+                | sed -e 's/\\"/"/g' -e 's/\\\\/\\/g'
+        fi
     else
         echo "  (기록 없음)"
     fi
@@ -164,9 +185,9 @@ report() {
 main() {
     case "${1:-}" in
         record-block) shift; record_block "${1:-}" "${2:-}" ;;
-        record-skip)  shift; record_skip  "${1:-}" "${2:-}" ;;
+        record-skip)  shift; record_skip  "${1:-}" "${2:-}" "${3:-}" ;;
         report|"")    report ;;
-        *) echo "usage: efficacy-recorder.sh {record-block <phase> <kind>|record-skip <phase> <kind>|report}" >&2; exit 2 ;;
+        *) echo "usage: efficacy-recorder.sh {record-block <phase> <kind>|record-skip <phase> <kind> [note]|report}" >&2; exit 2 ;;
     esac
 }
 

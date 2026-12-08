@@ -176,6 +176,29 @@ _commit_track() {
     [[ "$output" == *"dod-gate/foreign"* ]]
 }
 
+@test "efficacy: 넘긴 기록의 근거를 남기고 보고서에 최근 근거를 보여 준다" {
+    local r; r=$(_git_repo "eff-note")
+    cd "$r"
+    # 따옴표, 역슬래시, 탭이 섞여도 한 줄짜리 유효한 JSON 이어야 한다.
+    bash "$(REC)" record-skip review bypassed $'델타는 "테스트"뿐\\경로\t끝'
+    bash "$(REC)" record-skip review delta       # 근거 없는 기록은 예전 형식 그대로다
+    # 게이트는 근거를 바이트 수로 자른다. 한글 한 글자가 반쯤 잘려도 원장이 깨지면 안 된다.
+    bash "$(REC)" record-skip review bypassed $'잘린 근거\xed\x95'
+
+    local lg="$MANGOLOVE_DIR/efficacy/eff-note.jsonl"
+    [ "$(wc -l < "$lg" | tr -d ' ')" = "3" ]
+    grep -qF '"note":"잘린 근거"}' "$lg"
+    grep -qF '"kind":"bypassed","note":"델타는 \"테스트\"뿐\\경로 끝"}' "$lg"
+    grep -qF '"kind":"delta"}' "$lg"
+    python3 -c 'import json,sys; [json.loads(l) for l in open(sys.argv[1])]' "$lg"
+
+    run bash "$(REC)" report
+    [ "$status" -eq 0 ]
+    [[ "$output" == *"review/bypassed"* ]]       # 집계는 근거와 무관하게 phase/kind 로 묶인다
+    [[ "$output" == *"최근 우회 근거"* ]]
+    [[ "$output" == *'델타는 "테스트"뿐'* ]]
+}
+
 @test "efficacy: 넘긴 기록이 없으면 그 섹션은 '기록 없음' 이다" {
     local r; r=$(_git_repo "eff-noskip")
     cd "$r"

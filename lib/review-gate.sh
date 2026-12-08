@@ -1792,7 +1792,7 @@ _bypassed() {
         [ -n "${why// /}" ] && echo "  근거: $why" >&2
         # 우회는 차단이 아니다. block 으로 적으면 "리뷰 미실행 push 차단" 수치가 부풀어,
         # 그 수치로 게이트가 실제로 무엇을 막았는지 판단할 수 없게 된다.
-        if [ -f "$rec" ]; then bash "$rec" record-skip review "bypassed" 2>/dev/null || true; fi
+        if [ -f "$rec" ]; then bash "$rec" record-skip review "bypassed" "$why" 2>/dev/null || true; fi
         return 0
     fi
     return 1

@@ -182,13 +182,37 @@ OLD
     done
 }
 
-@test "범위: 무언가를 가리키는데 이 트리에서 못 찾으면 커버하지 않는다" {
-    # 기본값을 ALL 로 두면 열거 밖의 인자 모양마다 조용한 과대 인정이 생긴다.
-    # "해석하지 않겠다"는 안전한 쪽으로 두겠다는 뜻이지 최대로 믿겠다는 뜻이 아니다.
+@test "범위: 강도 뒤 대상 자리의 PR 번호도 이 워킹트리를 커버하지 않는다" {
     _commit_external_api
-    _run_all_reviews "리뷰 200 줄 정도 워킹트리 변경분 봐줘"
+    _run_all_reviews "high 1952"
     _gate "git push"
     [ "$status" -eq 2 ]
+}
+
+@test "범위: 설명 속 숫자는 PR 번호가 아니다 (워킹트리를 본 리뷰를 막지 않는다)" {
+    # 숫자를 어디서든 PR로 읽어 "200 줄", "401 branches" 같은 설명이 리뷰를 무효로 만들었다.
+    # 모두 이 머신의 실제 호출에서 나온 형태다.
+    _commit_external_api
+    local a
+    for a in "리뷰 200 줄 정도 워킹트리 변경분 봐줘" \
+             "medium staged changes (git diff --cached): warn logs on 401 branches" \
+             "git show HEAD (single-save paths, 2 files)"; do
+        rm -f "$REPO_DIR/.git/mangolove/.review-ledger" "$REPO_DIR/.git/mangolove/.review-covered"
+        _run_all_reviews "$a"
+        _gate "git push"
+        [ "$status" -eq 0 ] || { echo "'$a' 에서 막힘"; return 1; }
+    done
+}
+
+@test "범위: --max-findings의 값은 PR 번호가 아니다" {
+    _commit_external_api
+    local a
+    for a in "high --max-findings 5" "--max-findings=5" "--max-findings all"; do
+        rm -f "$REPO_DIR/.git/mangolove/.review-ledger" "$REPO_DIR/.git/mangolove/.review-covered"
+        _run_all_reviews "$a"
+        _gate "git push"
+        [ "$status" -eq 0 ] || { echo "'$a' 에서 막힘"; return 1; }
+    done
 }
 
 @test "범위: 강도뿐인 호출만 기본 범위를 커버한다 (산문은 아니다)" {

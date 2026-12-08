@@ -767,7 +767,7 @@ _coverage_remote() { COVERAGE_MODE="none"; COVERAGE_TREES=(); }
 
 _coverage_scope() {
     local args root raw clean path abs t pre d leaf re
-    local elsewhere=0 here=0 saw_pr=0 saw_num=0 prev="" refs=""
+    local elsewhere=0 here=0 saw_pr=0 saw_num=0 prev="" refs="" lead=1 first optval=0
     COVERAGE_MODE=""; COVERAGE_COMMIT=""; COVERAGE_PATHS=(); COVERAGE_TREES=(); REF_CUR=""; REF_UP=""; REF_FROM="-"
     args="$(_json_unescape "${1:-}")"
     [ -z "${args//[[:space:]]/}" ] && { COVERAGE_MODE="all"; return 0; }
@@ -776,7 +776,7 @@ _coverage_scope() {
 
     # 신호를 세 층으로 가른다. 한 호출이 **여러 대상**을 함께 보는 일이 흔하기 때문이다
     # ("두 워크트리의 origin/develop 대비 변경: <이 트리> 및 <다른 트리>").
-    #   확정(원격 PR 을 봤다): PR 번호, URL, #번호, 값을 품은 --옵션 → 즉시 미커버.
+    #   확정(원격 PR을 봤다): 대상 자리의 PR 번호, URL, #번호, 값을 품은 --옵션 → 즉시 미커버.
     #   다른 대상: 이 트리의 기준이 아닌 ref, 다른 git 작업 트리 안의 경로, PR 낱말+숫자.
     #   이 트리: 이 레포 안의 실재하는 경로, 또는 이 트리를 가리키는 지시어.
     # 이 트리 신호가 있으면 다른 대상 신호는 그 인정을 지우지 못한다. 옛 규칙은 다른 대상이 하나라도
@@ -789,11 +789,21 @@ _coverage_scope() {
     # 인정 쪽으로 읽힌다. 산문의 의미를 해석하지 않는 대가다.
     while IFS=$'\034' read -r raw clean path; do
         [ -n "$raw" ] || continue
+        # --max-findings의 값("5", "all")은 리뷰 대상이 아니다. 숫자 값을 PR 번호로 읽으면 막혔다.
+        [ "$optval" = 1 ] && { optval=0; continue; }
         case "$raw" in
+            --max-findings) optval=1; continue ;;
+            --max-findings=*) continue ;;
             --|--fix|--comment|--post|--no-post) continue ;;
             --*=*) _coverage_remote; return 0 ;;          # --pr=1952
             --*) continue ;;                               # 산문 속 --cached)
         esac
+        # 리뷰 스킬의 인자는 "[강도] [대상] [옵션]" 이다. 숫자만 된 낱말이 PR 번호인 것은 대상 자리,
+        # 곧 강도를 건너뛴 첫 낱말일 때뿐이다. 설명 속 숫자("원음 5 자막 분할", "401 branches")까지
+        # PR로 읽으면, 이 트리나 알려 준 커밋을 본 리뷰가 통째로 미커버가 됐다(2026-12-08 why-it-happened
+        # 013편. 이 머신의 과거 호출 338건 중 숫자 낱말이 든 6건이 전부 설명 속 숫자였다).
+        first="$lead"
+        case "$raw" in low|medium|high|xhigh|max|ultra) ;; *) lead=0 ;; esac
         # 게이트가 알려 준 "리뷰 뒤 변경" 커밋을 짚은 호출은 그 커밋이 보여 주는 내용을 본 것이다. 해시를
         # 모르는 낱말로 흘려 작업 트리 전체를 인정하면 두 가지가 틀린다(둘 다 재현됨): 차단과 리뷰 사이에 더
         # 쓴 코드가 아무도 보지 않은 채 통과하고, 다른 브랜치를 올리다 막힌 경우에는 리뷰를 돌려도 그
@@ -806,7 +816,7 @@ _coverage_scope() {
         # 확정 신호는 경로 검사보다 먼저 본다. 뒤집으면 이름이 겹치는 로컬 경로가 원격 참조를 가린다
         # (브랜치에 1952/ 를 심어 두면 /code-review 1952 가 그걸 봤다고 기록된다).
         case "$raw" in *://*) _coverage_remote; return 0 ;; esac
-        if [[ "$raw" =~ ^[0-9]+$ ]]; then _coverage_remote; return 0; fi
+        if [ "$first" = 1 ] && [[ "$raw" =~ ^[0-9]+$ ]]; then _coverage_remote; return 0; fi
         # 이 트리를 가리키는 지시어("이 워크트리", "현재 브랜치", "this worktree")는 이 트리를 본 근거다.
         # 다른 트리를 맥락으로 곁들인 산문("프론트는 <다른 워크트리> 에 있음")이 그 경로 하나 때문에
         # 통째로 미커버가 되지 않게 한다(HUB2-390). 닫힌 목록만 본다.

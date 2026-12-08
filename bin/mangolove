@@ -1083,8 +1083,11 @@ main() {
             ;;
         audit-methodology)
             shift
-            # 기본값과 config.sh 를 거친 실제 전달 방식을 넘긴다. 넘기지 않으면 감사가 자기 기본값으로 추측한다.
-            MANGOLOVE_METHODOLOGY_MODE="$MANGOLOVE_METHODOLOGY_MODE" bash "$AUDIT_SCRIPT" "${1:-report}"
+            # 세션이 실제로 싣는 방식을 넘긴다: config.sh 값에 더해, split 인데 core.md/cc-plugin 이
+            # 없으면 세션처럼 monolith 로 떨어진다(아래 세션 조립의 폴백과 같은 판정).
+            local_mode="$MANGOLOVE_METHODOLOGY_MODE"
+            [ "$local_mode" = "split" ] && ! methodology_split_ready && local_mode="monolith"
+            MANGOLOVE_METHODOLOGY_MODE="$local_mode" bash "$AUDIT_SCRIPT" "${1:-report}"
             exit 0
             ;;
         eval)

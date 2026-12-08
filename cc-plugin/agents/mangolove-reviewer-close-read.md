@@ -1,6 +1,6 @@
 ---
 name: mangolove-reviewer-close-read
-description: Large 트랙 탈상관 리뷰의 정독 렌즈(시범 중에는 요청하거나 특히 위험한 변경에만 띄운다). diff 를 한 줄씩 읽어 호출 체인, null 안전성, 엣지 케이스, 에러 경로의 결함을 찾는다. 스타일은 보지 않는다. 리뷰만 하고 코드는 고치지 않는다.
+description: Large 트랙 탈상관 리뷰의 정독 렌즈(기본 구성 아님). diff 를 한 줄씩 읽어 호출 체인, null 안전성, 엣지 케이스, 에러 경로의 결함을 찾는다. 스타일은 보지 않는다. 리뷰만 하고 코드는 고치지 않는다.
 tools: Read, Grep, Glob, Bash
 model: sonnet
 maxTurns: 120

@@ -167,3 +167,25 @@ teardown() {
     [ "$status" -eq 0 ]
     [[ "$output" == *"현재 전달 모드: monolith"* ]]
 }
+
+@test "audit: split 인데 core.md 나 cc-plugin 이 없으면 세션처럼 monolith 로 표시한다" {
+    cp "$BATS_TEST_DIRNAME/../bin/mangolove" "$MANGOLOVE_DIR/bin/mangolove"
+    echo 'MANGOLOVE_METHODOLOGY_MODE=split' >> "$MANGOLOVE_DIR/config.sh"
+    rm -f "$MANGOLOVE_DIR/methodology/core.md"
+    run env -u MANGOLOVE_METHODOLOGY_MODE MANGOLOVE_METHODOLOGY_SRC="$FIX" \
+        bash "$MANGOLOVE_DIR/bin/mangolove" audit-methodology
+    [ "$status" -eq 0 ]
+    [[ "$output" == *"현재 전달 모드: monolith"* ]]
+}
+
+@test "audit: split 이고 core.md 와 cc-plugin 이 있으면 split 으로 표시한다" {
+    cp "$BATS_TEST_DIRNAME/../bin/mangolove" "$MANGOLOVE_DIR/bin/mangolove"
+    echo 'MANGOLOVE_METHODOLOGY_MODE=split' >> "$MANGOLOVE_DIR/config.sh"
+    mkdir -p "$MANGOLOVE_DIR/methodology" "$MANGOLOVE_DIR/cc-plugin/.claude-plugin"
+    echo '# core' > "$MANGOLOVE_DIR/methodology/core.md"
+    echo '{}' > "$MANGOLOVE_DIR/cc-plugin/.claude-plugin/plugin.json"
+    run env -u MANGOLOVE_METHODOLOGY_MODE MANGOLOVE_METHODOLOGY_SRC="$FIX" \
+        bash "$MANGOLOVE_DIR/bin/mangolove" audit-methodology
+    [ "$status" -eq 0 ]
+    [[ "$output" == *"현재 전달 모드: split"* ]]
+}

@@ -1500,8 +1500,8 @@ _json_field() { printf '%s' "$1" | sed -E "s/.*\"$2\":\"?([^,\"}]+)\"?.*/\1/"; }
 required_skills() {
     local track="$1" db="${2:-false}" auth="${3:-false}" ext="${4:-false}" out=""
     case "$track" in
-        # Large 도 security-review 는 아래 신호가 있을 때만 요구한다(2026-12-08 시범, strict.md
-        # 「트랙별 필수 리뷰」). 신호 없는 Large 에서 101회 중 93회가 아무것도 찾지 못했다.
+        # Large 도 security-review 는 아래 신호가 있을 때만 요구한다. 근거와 시범 판정 기준은
+        # strict.md 「Large Track: code-review + 반례 리뷰」.
         Medium|Large) out="simplify code-review" ;;
         *)      return 0 ;;
     esac

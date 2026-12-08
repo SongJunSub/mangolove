@@ -27,7 +27,7 @@ EVAL() { echo "$MANGOLOVE_DIR/lib/self-eval.sh"; }
 @test "eval: impact calibration matches all spec fixtures" {
     run bash "$(EVAL)" impact
     [ "$status" -eq 0 ]
-    [[ "$output" == *"적합 12/12"* ]]
+    [[ "$output" == *"적합 14/14"* ]]
 }
 
 @test "eval: report honestly surfaces a known coverage gap (not hidden)" {

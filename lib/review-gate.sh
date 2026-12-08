@@ -1501,9 +1501,9 @@ required_skills() {
     local track="$1" db="${2:-false}" auth="${3:-false}" ext="${4:-false}" out=""
     case "$track" in
         Medium) out="simplify code-review" ;;
-        # Large 는 신호와 무관하게 security-review 까지: 신호 감지가 자체 권한 검사 함수를
-        # 놓치는 알려진 갭(self-eval known_gap)이 있어, 큰 변경에 섞인 그런 코드를 이 규칙이
-        # 덮는다. 그 함수만 바꾼 작은 변경은 여기서도 덮이지 않는다(신호 감지 쪽 갭).
+        # Large 는 신호와 무관하게 security-review 까지: 신호 감지는 권한 함수를 이름 규칙으로만
+        # 알아봐서, 이름 규칙 없는 권한 함수를 놓치는 알려진 갭(self-eval known_gap)이 있다.
+        # 큰 변경에 섞인 그런 코드를 이 규칙이 덮는다. 그 함수만 바꾼 작은 변경은 덮이지 않는다.
         Large)  out="simplify code-review security-review" ;;
         *)      return 0 ;;
     esac

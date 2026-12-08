@@ -88,6 +88,13 @@ _added_code() {
     '
 }
 
+# 역할, 권한을 요구하는 함수의 이름 규칙(require_role, RequireAuth, hasPermission 등). 프레임워크
+# 애노테이션 없이 손으로 쓴 권한 검사를 잡는다. 앞이 단어 문자면 잡지 않아 테스트 함수 이름
+# (TestX_RequireAuth) 같은 이름 중간은 빠진다. isAdmin 은 넣지 않았다: 실측 표본 대부분이 화면
+# 분기였다. 실측(2026-12-08, 로컬 레포 29,555커밋): 이 규칙으로 새로 잡힌 5건이 모두 권한 가드,
+# 권한 검사였다.
+_AUTH_FN_RE='(^|[^A-Za-z0-9_])(require_?roles?([^A-Za-z0-9]|$)|has_?(any_?)?(roles?|authority)\(|(check|has|require|ensure|verify)_?permissions?\(|login_required|permission_required|requires_auth|requireAuth\()'
+
 _rank() { case "$1" in Small) echo 1;; Medium) echo 2;; Large) echo 3;; *) echo 0;; esac; }
 _track_from_rank() { case "$1" in 1) echo Small;; 2) echo Medium;; 3) echo Large;; *) echo Trivial;; esac; }
 _bool() { if [ "$1" -eq 1 ]; then echo true; else echo false; fi; }
@@ -144,7 +151,8 @@ compute() {
         db=1
     fi
     if printf '%s' "$names" | grep -qiE '(^|/)(auth|authn|authz|security|oauth|jwt|rbac|permissions|login|signin)/' \
-       || printf '%s' "$added" | grep -qiE '(@PreAuthorize|@Secured|@RolesAllowed|@EnableWebSecurity|SecurityConfig|SecurityFilterChain|SecurityContextHolder|AuthenticationManager|UsernamePasswordAuthenticationToken|UserDetailsService|authenticate\(|authorize\(|bcrypt|argon2|scrypt|passport|next-auth|verifyPassword|\[Authorize|RequireAuthorizationLayer|tower_http::auth|axum_login|HttpAuthentication)'; then
+       || printf '%s' "$added" | grep -qiE '(@PreAuthorize|@Secured|@RolesAllowed|@EnableWebSecurity|SecurityConfig|SecurityFilterChain|SecurityContextHolder|AuthenticationManager|UsernamePasswordAuthenticationToken|UserDetailsService|authenticate\(|authorize\(|bcrypt|argon2|scrypt|passport|next-auth|verifyPassword|\[Authorize|RequireAuthorizationLayer|tower_http::auth|axum_login|HttpAuthentication)' \
+       || printf '%s' "$added" | grep -qiE "$_AUTH_FN_RE"; then
         auth=1
     fi
     if printf '%s' "$added" | grep -qiE '(RestTemplate|WebClient|HttpClient|OkHttp|@FeignClient|RestClient|[^A-Za-z]axios[.(]|[^A-Za-z]fetch\(|requests\.(get|post|put|delete|patch|head)\(|httpx\.|urllib|http\.(Get|Post|NewRequest|Do)\(|reqwest::(get|post|put|delete|Client)|HTTPoison\.|Faraday\.)'; then

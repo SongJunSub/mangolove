@@ -668,3 +668,28 @@ _repo_with_base() {
     [ "$status" -eq 0 ]
     [ -z "$(echo "$output" | tr -d '[:space:]')" ]
 }
+
+@test "impact: 역할, 권한을 요구하는 함수는 이름 규칙으로 auth 를 잡는다" {
+    # 실측(2026-12-08): 29,555커밋 중 이 규칙으로 새로 잡힌 5건이 모두 권한 가드, 권한 검사였다.
+    local r; r=$(_repo "imp-authfn")
+    mkdir -p "$r/src"
+    printf 'fn require_role(u: User) -> bool { u.is_admin() }\n' > "$r/src/access.rs"
+    printf "const ok = Permission.hasPermission('reservation', 'csv');\n" > "$r/src/view.tsx"
+    local sha; sha=$(_mkcommit "$r" authfn)
+    cd "$r"
+    run bash "$(IMPACT)" score "$sha"
+    [[ "$output" == *'"auth":true'* ]]
+    [[ "$output" == *'"track_floor":"Large"'* ]]
+}
+
+@test "impact: 화면 분기용 isAdmin 과 테스트 함수 이름은 auth 로 잡지 않는다" {
+    # isAdmin 은 실측 표본 대부분이 화면 분기라 넣지 않았다. _RequireAuth( 처럼 이름 중간에
+    # 붙은 것도(테스트 함수 이름) 잡지 않는다.
+    local r; r=$(_repo "imp-authfn-fp")
+    mkdir -p "$r/src"
+    printf "const cols = isAdmin ? 12 : 11;\nfunc TestREST_Tier_RequireAuth(t *testing.T) {}\nconst requireRoleName = 'x';\n" > "$r/src/list.tsx"
+    local sha; sha=$(_mkcommit "$r" authfp)
+    cd "$r"
+    run bash "$(IMPACT)" score "$sha"
+    [[ "$output" == *'"auth":false'* ]]
+}

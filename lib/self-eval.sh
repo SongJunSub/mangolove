@@ -41,7 +41,9 @@ Large|0|src/security/RoleSetup.kt|CREATE TABLE roles (id INT); auth=@PreAuthoriz
 Large|0|src/Api/UserController.cs|[Authorize(Roles = "Admin")] public class C {}
 Large|0|src/net/mw.rs|use tower_http::auth::RequireAuthorizationLayer;
 Medium|0|db/migrate/001_users.rb|create_table :users
-Large|1|src/handlers/access.rs|fn require_role(u: User) -> bool { u.is_admin() }
+Large|0|src/handlers/access.rs|fn require_role(u: User) -> bool { u.is_admin() }
+Large|0|src/guard/require-auth.tsx|export function RequireAuth({ children }: Props) { return children }
+Large|1|src/domain/Policy.kt|fun canEdit(u: User) = u.isAdmin()
 EOF
 }
 

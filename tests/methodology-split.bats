@@ -94,6 +94,16 @@ _mirror() {
     rm -rf "$m"
 }
 
+@test "gen: Large 워크플로 단계 안에 새 구조 섹션이 생기면 실패한다 (코어에서 조용히 빠지지 않게)" {
+    local m; m="$(_mirror)"
+    awk '/^## 서브에이전트 병렬 작업 규칙$/{print "## 모든 트랙 규칙"; print ""; print "내용"; print ""} {print}' \
+        "$m/methodology/strict.md" > "$m/s.md" && mv "$m/s.md" "$m/methodology/strict.md"
+    run bash "$m/lib/gen-methodology.sh" "$m/out"
+    [ "$status" -ne 0 ]
+    [[ "$output" == *"목적지"* ]]
+    rm -rf "$m"
+}
+
 @test "gen: 드롭 구간(Large Track 헤더~1단계)에 내용이 끼면 실패한다" {
     local m; m="$(_mirror)"
     awk '{print} /^## Large Track 워크플로$/{print "삽입된 설명."}' \

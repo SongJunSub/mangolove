@@ -1495,7 +1495,7 @@ _json_field() { printf '%s' "$1" | sed -E "s/.*\"$2\":\"?([^,\"}]+)\"?.*/\1/"; }
 # 트랙별 필수 리뷰. strict.md 의 표와 이 함수가 어긋나면 tests/review-gate.bats 가 RED.
 #   Trivial / Small : 없음 (셀프 리뷰는 산문 규율로 충분: 게이트를 걸지 않는다)
 #   Medium          : simplify + code-review
-#   Large           : simplify + code-review + security-review
+#   Large           : simplify + code-review
 #   + DB/인증/외부API 신호가 있으면 트랙과 무관하게 security-review 추가
 required_skills() {
     local track="$1" db="${2:-false}" auth="${3:-false}" ext="${4:-false}" out=""

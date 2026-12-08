@@ -189,3 +189,12 @@ teardown() {
     [ "$status" -eq 0 ]
     [[ "$output" == *"현재 전달 모드: split"* ]]
 }
+
+@test "audit: 전달 방식이 split이 아닌 값(빈 값 등)이면 세션처럼 monolith로 표시한다" {
+    cp "$BATS_TEST_DIRNAME/../bin/mangolove" "$MANGOLOVE_DIR/bin/mangolove"
+    echo 'MANGOLOVE_METHODOLOGY_MODE=' >> "$MANGOLOVE_DIR/config.sh"
+    run env -u MANGOLOVE_METHODOLOGY_MODE MANGOLOVE_METHODOLOGY_SRC="$FIX" \
+        bash "$MANGOLOVE_DIR/bin/mangolove" audit-methodology
+    [ "$status" -eq 0 ]
+    [[ "$output" == *"현재 전달 모드: monolith"* ]]
+}

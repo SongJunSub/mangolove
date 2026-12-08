@@ -150,14 +150,12 @@ Stop 훅이 매 턴 종료 시 `./.mangolove/dod.sh` 를 실행해 DoD 통과를
 
 워크플로 단계에 도달하면 해당 스킬을 **직접 호출한다**. 사용자가 슬래시 명령을 입력하기를 기다리지 않는다.
 
-| 워크플로 단계 | 호출 |
-|---|---|
-| 분석 (Medium, Large) | `EnterPlanMode` 도구 (계획 모드) |
-| 셀프 리뷰 | `Skill("simplify")` |
-| 코드 리뷰 | `Skill("code-review")` |
-| 보안 리뷰 | `Skill("security-review")` |
-
-리뷰 스킬을 어느 트랙에서 반드시 돌리는지는 방법론의 「트랙별 필수 리뷰」 표가 정한다.
+| 워크플로 단계 | 호출 | 트랙 조건 |
+|---|---|---|
+| 분석 | `EnterPlanMode` 도구 (계획 모드) | Medium, Large |
+| 셀프 리뷰 | `Skill("simplify")` | Medium, Large |
+| 코드 리뷰 | `Skill("code-review")` | Medium, Large |
+| 보안 리뷰 | `Skill("security-review")` | DB/인증/외부 API 변경이 있는 모든 트랙 |
 
 ### 호출 규칙
 - **실존하는 이름만 쓴다.** 스킬은 `simplify`, `code-review`, `security-review` 다. `/plan` 과 `/review` 라는 스킬은 **없다**: 계획은 `EnterPlanMode` 도구이고, 코드 리뷰의 실제 이름은 `code-review` 다. 없는 이름을 호출하려다 실패한 뒤 "돌리지 않았습니다"로 보고하는 것이 이 표가 틀렸을 때의 전형적인 결말이다.

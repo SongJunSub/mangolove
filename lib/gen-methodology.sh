@@ -67,6 +67,12 @@ done
 _tail_heads="$(sed -n "${L_SUB},${TOTAL}p" "$SRC" | grep -c '^## ' || true)"
 [ "$_tail_heads" -eq 3 ] || { echo "gen-methodology: 꼬리 영역의 '## ' 섹션이 3개가 아니라 ${_tail_heads}개다. 새 섹션의 목적지를 정하고 이 파일의 섹션 목록을 갱신하라." >&2; exit 1; }
 
+# Large 워크플로 단계(1단계 ~ 서브에이전트 규칙 앞)는 '### ' 단계만 담는다. 여기에 새 '## ' 섹션이
+# 생기면 조용히 Spec/Large 스킬로 들어가 코어에서 사라지므로 같은 이유로 멈춘다. 펜스 안의
+# '## ' 는 Spec 템플릿 예시라 세지 않는다.
+_step_heads="$(sed -n "${L_STEP1},$((L_SUB - 1))p" "$SRC" | awk '/^(```|~~~)/{f=!f; next} !f && /^## /{n++} END{print n+0}')"
+[ "$_step_heads" -eq 0 ] || { echo "gen-methodology: Large 워크플로 단계 안에 '## ' 섹션이 ${_step_heads}개 생겼다. 새 섹션의 목적지를 정하고 이 파일의 섹션 목록을 갱신하라." >&2; exit 1; }
+
 # ── 계산된 추출 범위 (sed 인자 형태)
 R_CORE_HEAD="1,$((L_LARGE - 1))"
 R_GATE="${L_GATE},${TOTAL}"

@@ -29,7 +29,7 @@ setup() {
     # 생성기가 헤딩에서 범위를 계산하므로, 소스를 긁는 대신 --print-ranges 를 쓴다.
     local ranges
     ranges="$(bash "$REPO/lib/gen-methodology.sh" --print-ranges | tr '\n' ' ')"
-    [ "$(printf '%s' "$ranges" | wc -w)" -eq 7 ]   # core 3구간 + 스킬 4구간
+    [ "$(printf '%s' "$ranges" | wc -w)" -eq 6 ]   # core 2구간 + 스킬 4구간
     local missing
     missing="$(awk -v ranges="$ranges" -v total="$total" 'BEGIN{
         n=split(ranges, R, " ");
@@ -71,13 +71,13 @@ _mirror() {
     # 뒤쪽 범위가 삽입한 줄 수만큼 밀렸어야 한다 (하드코딩이면 여기서 깨졌다)
     run bash "$m/lib/gen-methodology.sh" --print-ranges
     [ "$status" -eq 0 ]
-    [ "$(printf '%s\n' "$output" | wc -l)" -eq 7 ]
+    [ "$(printf '%s\n' "$output" | wc -l)" -eq 6 ]
     rm -rf "$m"
 }
 
 @test "gen: 경계 헤딩이 바뀌면 큰소리로 실패한다" {
     local m; m="$(_mirror)"
-    sed 's/^## 스마트 리뷰 라우팅$/## 스마트 리뷰 라우팅 (개편)/' \
+    sed 's/^## 서브에이전트 병렬 작업 규칙$/## 서브에이전트 병렬 작업 규칙 (개편)/' \
         "$m/methodology/strict.md" > "$m/s.md" && mv "$m/s.md" "$m/methodology/strict.md"
     run bash "$m/lib/gen-methodology.sh" "$m/out"
     [ "$status" -ne 0 ]

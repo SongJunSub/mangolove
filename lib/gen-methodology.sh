@@ -45,14 +45,13 @@ TOTAL="$(wc -l < "$SRC" | tr -d "[:space:]")"
 L_LARGE="$(line_of '## Large Track 워크플로')"
 L_STEP1="$(line_of '### 1단계: 분석 (항상 먼저)')"
 L_STEP6="$(line_of '### 6단계: 구현')"
-L_SMART="$(line_of '## 스마트 리뷰 라우팅')"
 L_SUB="$(line_of '## 서브에이전트 병렬 작업 규칙')"
 L_CICD="$(line_of '## CI/CD 워크플로 작업 규칙')"
 L_GATE="$(line_of '## 신뢰성 게이트: 프롬프트의 "강제 표현"은 신호다')"
 
 # 순서가 뒤바뀌면 범위가 조용히 역전되어 빈 추출이 된다.
 _prev=0
-for _n in "$L_LARGE" "$L_STEP1" "$L_STEP6" "$L_SMART" "$L_SUB" "$L_CICD" "$L_GATE"; do
+for _n in "$L_LARGE" "$L_STEP1" "$L_STEP6" "$L_SUB" "$L_CICD" "$L_GATE"; do
     [ "$_n" -gt "$_prev" ] || { echo "gen-methodology: 섹션 순서가 문서와 다르다(줄 ${_n} 이 ${_prev} 뒤에 와야 함)" >&2; exit 1; }
     _prev="$_n"
 done
@@ -63,23 +62,22 @@ done
 [ "$L_STEP1" -eq $((L_LARGE + 2)) ] || { echo "gen-methodology: Large Track 헤더와 1단계 사이에 새 내용이 생겼다(드롭 범위 재검토 필요)" >&2; exit 1; }
 [ -z "$(sed -n "$((L_LARGE + 1))p" "$SRC")" ] || { echo "gen-methodology: Large Track 헤더 다음 줄이 빈 줄이 아니다" >&2; exit 1; }
 
-# 꼬리 영역(스마트 리뷰 이후)의 구조 섹션은 정확히 4개다. 여기에 새 섹션을 붙이면
+# 꼬리 영역(서브에이전트 규칙 이후)의 구조 섹션은 정확히 3개다. 여기에 새 섹션을 붙이면
 # 큰소리로 실패해서 '코어에 남길지 스킬로 내릴지'를 사람이 결정하게 만든다.
-_tail_heads="$(sed -n "${L_SMART},${TOTAL}p" "$SRC" | grep -c '^## ' || true)"
-[ "$_tail_heads" -eq 4 ] || { echo "gen-methodology: 꼬리 영역의 '## ' 섹션이 4개가 아니라 ${_tail_heads}개다. 새 섹션의 목적지를 정하고 이 파일의 섹션 목록을 갱신하라." >&2; exit 1; }
+_tail_heads="$(sed -n "${L_SUB},${TOTAL}p" "$SRC" | grep -c '^## ' || true)"
+[ "$_tail_heads" -eq 3 ] || { echo "gen-methodology: 꼬리 영역의 '## ' 섹션이 3개가 아니라 ${_tail_heads}개다. 새 섹션의 목적지를 정하고 이 파일의 섹션 목록을 갱신하라." >&2; exit 1; }
 
 # ── 계산된 추출 범위 (sed 인자 형태)
 R_CORE_HEAD="1,$((L_LARGE - 1))"
-R_SMART="${L_SMART},$((L_SUB - 1))"
 R_GATE="${L_GATE},${TOTAL}"
 R_SPEC="${L_STEP1},$((L_STEP6 - 1))"
-R_LARGE="${L_STEP6},$((L_SMART - 1))"
+R_LARGE="${L_STEP6},$((L_SUB - 1))"
 R_SUB="${L_SUB},$((L_CICD - 1))"
 R_CICD="${L_CICD},$((L_GATE - 1))"
 
 # 커버리지 테스트는 이 출력을 읽는다. 범위를 테스트에 다시 적으면 두 번째 진실 출처가 된다.
 if [ "$MODE" = "print-ranges" ]; then
-    printf '%s\n' "$R_CORE_HEAD" "$R_SPEC" "$R_LARGE" "$R_SMART" "$R_SUB" "$R_CICD" "$R_GATE" | tr ',' '-'
+    printf '%s\n' "$R_CORE_HEAD" "$R_SPEC" "$R_LARGE" "$R_SUB" "$R_CICD" "$R_GATE" | tr ',' '-'
     exit 0
 fi
 
@@ -89,9 +87,9 @@ mkdir -p "$OUT/methodology" \
          "$OUT/cc-plugin/skills/mangolove-subagent-worktree" \
          "$OUT/cc-plugin/skills/mangolove-cicd"
 
-# ── core.md = strict head (1-505) + on-demand pointer + smart-review-routing (1023-1034)
-#              + reliability-gate (1100-1136). Safety procedures (dry-run/memory/boundary)
-#              live in the head range and therefore stay resident in core.
+# ── core.md = strict head (Large Track 워크플로 앞까지) + on-demand pointer + reliability-gate.
+#              Safety procedures (dry-run/memory/boundary) live in the head range and
+#              therefore stay resident in core.
 {
   sed -n "${R_CORE_HEAD}p" "$SRC"
   cat <<'PTR'
@@ -115,7 +113,6 @@ Trivial/Small 트랙은 위의 트랙 표만으로 충분하다 (구현 → 빌�
 
 ---
 PTR
-  sed -n "${R_SMART}p" "$SRC"
   sed -n "${R_GATE}p" "$SRC"
 } > "$OUT/methodology/core.md"
 
